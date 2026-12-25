@@ -1,5 +1,6 @@
 #!/bin/bash
 # Baut Klappbar aus den Quellen und legt die App nach /Applications.
+# Mit "--zip" entsteht stattdessen nur Klappbar.zip im Ordner dist.
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT="$(mktemp -d)"
@@ -17,6 +18,13 @@ xcrun --sdk macosx swiftc -O -swift-version 5 -module-name Klappbar -target "$TA
   -import-objc-header Sources/HBNativeVisibilityShim.h \
   Sources/*.swift "$OUT/shim.o" -o "$APP/Contents/MacOS/Klappbar"
 codesign --force --sign - "$APP"
+
+if [ "${1:-}" = "--zip" ]; then
+  mkdir -p dist
+  ditto -c -k --keepParent "$APP" dist/Klappbar.zip
+  echo "Fertig: dist/Klappbar.zip"
+  exit 0
+fi
 
 echo "Installiere nach $DEST ..."
 pkill -x Klappbar 2>/dev/null && sleep 1 || true

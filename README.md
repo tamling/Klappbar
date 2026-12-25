@@ -4,30 +4,36 @@ Klappbar tidies up your Mac's menu bar. Icons you rarely need move into a small 
 
 ![Menu bar with all icons, and below it the tidy menu bar with the folder](docs/images/menu-bar.png)
 
-> **Status:** Version 1.2 has not been compiled or tested on a Mac yet. All images here are mockups based on the measurements in the code, and the apps in them are made up. Real screenshots will follow after the first run.
+> **Status:** Version 1.2 was compiled and tested on macOS 27.0.1 on a GitHub build machine: hiding, the folder, the options menu and the app selection work. Not tested yet are ⌘-dragging and opening the menus of running apps, because both need the Accessibility permission. The images here are mockups with made-up apps. Real screenshots will follow.
 
 The app's interface is in German. This README gives the German labels with a translation.
 
 ## Requirements
 
 - macOS 27. The app is configured to launch on macOS 14 and later, but it cannot hide anything on versions before 27.
-- Xcode, to compile the app. There is no ready-made download yet.
+- A Mac with Apple silicon. macOS 27 runs on nothing else.
 
 In the macOS 27.4 beta, Apple blocks hiding ([report at Hidden Bar](https://github.com/consolelabs/hidden/issues/646)). Klappbar uses the same interface, so it probably won't work there either.
 
 ## Install
 
 1. Quit other apps that manage the menu bar, such as Thaw or Hidden Bar.
-2. Run in Terminal:
-
-   ```bash
-   git clone https://github.com/tamling/Klappbar.git
-   bash Klappbar/build.sh
-   ```
-
-The script compiles the app, puts it in `/Applications` and launches it. It replaces any older version of Klappbar there. Klappbar has to stay in `/Applications`, otherwise macOS hides the folder itself too.
+2. Download `Klappbar.zip` from the [latest release](https://github.com/tamling/Klappbar/releases/latest) and unzip it.
+3. Move `Klappbar.app` to the **Applications** folder. It has to stay there, otherwise macOS hides the folder itself too.
+4. Open Klappbar. macOS blocks it the first time, because the app is not notarized by Apple. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
 On first launch, the app selection opens by itself. Switch off the apps that should go into the folder.
+
+### Compile it yourself
+
+With Xcode installed, run this in Terminal:
+
+```bash
+git clone https://github.com/tamling/Klappbar.git
+bash Klappbar/build.sh
+```
+
+The script compiles the app, puts it in `/Applications`, replaces any older version there and launches it. `bash build.sh --zip` only creates `dist/Klappbar.zip`.
 
 ## Usage
 

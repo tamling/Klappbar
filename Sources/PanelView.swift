@@ -90,6 +90,7 @@ struct FolderView: View {
 }
 
 struct PanelView: View {
+    static let size = CGSize(width: 380, height: 540)
     @ObservedObject var model: Model
 
     var body: some View {
@@ -126,6 +127,6 @@ struct PanelView: View {
             }
         }
         .padding(16)
-        .frame(width: 380, height: 540)
+        .frame(width: Self.size.width, height: Self.size.height)
     }
 }
