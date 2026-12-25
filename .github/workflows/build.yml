@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -46,3 +47,28 @@ jobs:
           path: |
             dist/Klappbar.zip
             shots
+
+  release:
+    # Ein Tag wie v1.2 veröffentlicht die geprüfte Zip als Release.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Klappbar
+      - name: Veröffentlichen
+        run: |
+          version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME passt nicht zur Version $version in Info.plist" >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/Klappbar.zip --verify-tag \
+            --title "Klappbar $version" --notes-file docs/release-notes.md
