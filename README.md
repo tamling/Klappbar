@@ -28,7 +28,7 @@ In the macOS 27.4 beta, Apple blocks hiding ([report at Hidden Bar](https://gith
 3. Move `Klappbar.app` to the **Applications** folder. It has to stay there, otherwise macOS hides the folder itself too.
 4. Open Klappbar. macOS blocks it the first time, because the app is not notarized by Apple. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
-On first launch, the app selection opens by itself. Switch off the apps that should go into the folder.
+On first launch, macOS asks for the Accessibility permission. Allow it, and the app selection opens. If you'd rather not, click the folder to open the selection. Switch off the apps that should go into the folder.
 
 ### Compile it yourself
 
@@ -83,27 +83,31 @@ Opening the menu needs the Accessibility permission. Without it, a click simply 
 
 The blue folder **Hidden** holds the hidden apps, the grey folder **Visible** the visible ones. Switch on means visible, switch off means hidden, and the app moves to the other folder when you flip it. An orange exclamation mark means the app is not running from `/Applications`. macOS then always hides it while the bar is collapsed.
 
+The grey tiles are macOS's own icons. You can hide these: battery, Bluetooth, clock, display, keyboard brightness, sound, Wi-Fi / LAN, screen mirroring, Control Center, Spotlight, the input menu, and Time Machine together with VPN.
+
+The three lines at the bottom show whether everything Klappbar needs is in place: the Accessibility permission, the right folder and a macOS version that supports hiding.
+
 Tick **Open at Login** to launch Klappbar at login.
 
 ## Permissions
 
-Klappbar needs no screen recording and no network access. Its only permission is optional:
+Klappbar needs no screen recording and no network access. Its only permission, Accessibility, is optional but recommended:
 
 | Feature | Without permission | With Accessibility |
 | --- | --- | --- |
 | Hiding, switches, launching apps | yes | yes |
 | Opening the menu of a running app | no | yes |
 | Hiding by ⌘-dragging | no | yes |
-| Apps listed in the selection | all running apps | only apps with a menu bar icon |
+| Apps listed in the selection | a guess: running apps without a Dock icon, plus all macOS icons | exactly the apps and macOS icons in your menu bar |
 | Clicking the clock while collapsed | first click expands the bar, second click opens Notification Center | opens Notification Center |
 
-To grant it, click **Allow ⌘-Dragging…** in the app selection. You may have to grant it again after each update, because the app is not signed with an Apple developer certificate.
+macOS asks for it on first launch. Later you can grant it with **Allow Accessibility…** in the app selection. After an update you may have to grant it again, because the app is not signed with an Apple developer certificate. If Klappbar is already switched on in System Settings but still reports the permission as missing, remove it from the list there and add it again.
 
 ## Known limitations
 
 - Hiding relies on a private Apple interface. Any macOS update can change it.
-- Icons that belong to macOS, such as Wi-Fi or the clock, cannot be hidden individually.
-- While icons are hidden, macOS also hides some of its own, including Focus and Now Playing ([details at Hidden Bar](https://github.com/consolelabs/hidden/blob/develop/docs/macos27-known-limits.md)).
+- Time Machine and VPN can only be hidden together.
+- While icons are hidden, macOS also hides some of its own that you cannot switch, including Focus and Now Playing ([details at Hidden Bar](https://github.com/consolelabs/hidden/blob/develop/docs/macos27-known-limits.md)).
 
 ## Updates
 
