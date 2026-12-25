@@ -2,7 +2,7 @@ Klappbar tidies up your Mac's menu bar: icons you rarely need move into a small 
 
 **New in 1.8.0:**
 
-- **Repair Menu Bar** in the options menu (right-click the folder) helps when icons are missing on one desktop, for example after you unplug an external display. It restarts macOS's own menu bar process, which takes about a second. Hidden icons stay hidden.
+- **Repair Menu Bar** in the options menu (right-click the folder) helps when icons are missing on one desktop, for example after you unplug an external display. It restarts macOS's own menu bar process, which takes a few seconds. Hidden icons stay hidden.
 
 New in 1.7.0: choose your own color for the **Hidden** folder in the app selection.
 

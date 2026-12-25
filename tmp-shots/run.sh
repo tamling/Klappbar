@@ -26,7 +26,7 @@ color() { echo "CHECK $1: $(defaults read no.timoamling.klappbar folderColor 2>&
 wide() { screencapture -x -R150,0,874,680 out/$1.png; echo "SHOT $1"; }
 small() { screencapture -x -R484,30,400,310 out/$1.png; echo "SHOT $1"; }
 agent() { echo "CHECK $1 agent $(pgrep -x MenuBarAgent) klappbar $(pgrep -x Klappbar)"; }
-./ui move 300 500; sleep 3; read X Y <<< "$(fpos)"; ./ui right $X $Y; sleep 2; shot menu 400
+./ui move 300 500; sleep 3; read X Y <<< "$(fpos)"; ./ui right $X $Y; sleep 2; shot menu 430
 agent before; ./ui key 125 9; shot chosen 400; ./ui key 36 1; sleep 1; agent after; shot after1 60; sleep 4; agent later; shot after5 60
 read X Y <<< "$(fpos)"; ./ui left $X $Y; sleep 2; shot folder 400; ./ui key 53 1
 ./ui right $X $Y; sleep 1; ./ui key 125 8; ./ui key 36 1; sleep 2; shot expanded 60
