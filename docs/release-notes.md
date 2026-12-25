@@ -11,7 +11,7 @@ Klappbar tidies up your Mac's menu bar: icons you rarely need move into a small 
 3. Open Klappbar. macOS will block it the first time, because the app is not notarized by Apple.
 4. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
-On first launch, the app selection opens. Switch off the apps you want to move into the folder. The app's interface is in German.
+On first launch, the app selection opens. Switch off the apps you want to move into the folder.
 
 Opening an app's menu from the folder and ⌘-dragging icons need the Accessibility permission. You may have to grant it again after each update.
 
