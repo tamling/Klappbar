@@ -21,7 +21,7 @@ pkill -f universalAccessAuthWarn; defaults write -g AppleShowScrollBars -string 
 /Applications/Klappbar.app/Contents/MacOS/Klappbar & sleep 6
 for n in Safe Notes Clips Chat Archive; do open /Applications/$n.app; sleep 2; done
 pick() { ./ui move 300 500; sleep 6; read X Y <<< "$(fpos)"; echo "pos $X $Y"; ./ui right $X $Y; sleep 1; shot menu-$1; ./ui key 125 7; ./ui key 36 1; sleep 4; ./ui move 300 700; sleep 2; shot $1 680; }
-pick light
+true
 pkill -x Klappbar; swiftc dark.swift -o dark && ./dark; sleep 3; echo "pos style $(defaults read -g AppleInterfaceStyle)"
 /Applications/Klappbar.app/Contents/MacOS/Klappbar & sleep 8
 pick dark

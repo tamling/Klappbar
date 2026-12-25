@@ -34,6 +34,8 @@ struct FolderView: View {
     let visible: Bool
     let setVisible: (Bool, String) -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+
     /// Dark text on a light blue folder: readable in light and dark mode alike.
     private static let ink = Color(red: 0.03, green: 0.15, blue: 0.33)
 
@@ -89,6 +91,8 @@ struct FolderView: View {
                 .controlSize(.mini)
                 // The system's switch is see-through when off and would get lost on the blue.
                 .background(Capsule().fill(visible ? Color.clear : Self.ink.opacity(0.45)))
+                // The folder stays light in dark mode, so its switches must be the light ones too.
+                .environment(\.colorScheme, visible ? colorScheme : .light)
         }
         .frame(maxWidth: .infinity)
         .help(row.note.map { "\(row.name): \($0)" } ?? row.name)
