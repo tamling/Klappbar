@@ -17,4 +17,6 @@ Opening an app's menu from the folder and ⌘-dragging icons need the Accessibil
 
 ## License
 
+Klappbar is free software under the [GPL-3.0](https://github.com/tamling/Klappbar/blob/main/LICENSE). The source code is in [this repository](https://github.com/tamling/Klappbar).
+
 The connection to macOS's visibility feature comes from [Hidden Bar](https://github.com/consolelabs/hidden) (MIT, see [LICENSE-HiddenBar.txt](https://github.com/tamling/Klappbar/blob/main/LICENSE-HiddenBar.txt)).

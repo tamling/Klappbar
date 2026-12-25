@@ -103,4 +103,6 @@ Click **Beenden** (quit) in the app selection, then move `Klappbar.app` from App
 
 ## Credits and license
 
-The idea and the connection to macOS's visibility feature (`Sources/HBNativeVisibilityShim.h` and `.m`) come from [Hidden Bar](https://github.com/consolelabs/hidden). That part is under the MIT license, see [LICENSE-HiddenBar.txt](LICENSE-HiddenBar.txt).
+The idea and the connection to macOS's visibility feature (`Sources/HBNativeVisibilityShim.h` and `.m`) come from [Hidden Bar](https://github.com/consolelabs/hidden). Those two files stay under the MIT license, see [LICENSE-HiddenBar.txt](LICENSE-HiddenBar.txt).
+
+Everything else in Klappbar is Copyright © 2026 [tamling](https://github.com/tamling) and licensed under the GNU General Public License, version 3 (GPL-3.0), see [LICENSE](LICENSE). You may use, change and share Klappbar. If you pass on a version of it, changed or not, you have to do so under the same license and make the source code available. Klappbar comes without any warranty.
