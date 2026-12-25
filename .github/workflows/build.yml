@@ -15,7 +15,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Bauen
         run: |
           sw_vers
@@ -40,63 +40,7 @@ jobs:
           screencapture -x shots/2-eingeklappt.png || true
           pgrep -x Klappbar
           pkill -x Klappbar
-      - name: Diagnose (vorläufig)
-        run: |
-          mkdir -p T/Testsymbol.app/Contents/MacOS
-          cat > t.swift <<'S'
-          import AppKit
-          let a = NSApplication.shared
-          a.setActivationPolicy(.accessory)
-          let i = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-          i.button?.title = "TESTSYMBOL"
-          a.run()
-          S
-          swiftc t.swift -o T/Testsymbol.app/Contents/MacOS/Testsymbol
-          P=T/Testsymbol.app/Contents/Info.plist
-          plutil -create xml1 $P
-          plutil -insert CFBundleIdentifier -string com.example.klappbartest $P
-          plutil -insert CFBundleExecutable -string Testsymbol $P
-          plutil -insert CFBundlePackageType -string APPL $P
-          codesign --force --sign - T/Testsymbol.app
-          cp -R T/Testsymbol.app /Applications/
-          cat > c.swift <<'S'
-          import AppKit
-          let a = CommandLine.arguments
-          let p = CGPoint(x: Double(a[2])!, y: Double(a[3])!)
-          let right = a[1] == "right"
-          for t in right ? [CGEventType.rightMouseDown, .rightMouseUp] : [CGEventType.leftMouseDown, .leftMouseUp] {
-              CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: right ? .right : .left)?.post(tap: .cghidEventTap)
-              usleep(80000)
-          }
-          S
-          swiftc c.swift -o click
-          open /Applications/Testsymbol.app
-          defaults delete no.timoamling.klappbar hidden
-          open /Applications/Klappbar.app
-          sleep 8
-          screencapture -x shots/3-auswahl.png
-          pkill -x Klappbar
-          sleep 1
-          defaults write no.timoamling.klappbar hidden -array com.example.klappbartest com.apple.Safari com.apple.Notes
-          open /Applications/Klappbar.app
-          sleep 6
-          ./click left 777 15
-          sleep 2
-          screencapture -x shots/4-ordner.png
-          ./click left 300 400
-          sleep 1
-          ./click right 777 15
-          sleep 2
-          screencapture -x shots/5-menue.png
-          ./click left 300 400
-          sleep 1
-          defaults read no.timoamling.klappbar
-          pgrep -x Klappbar
-          for f in shots/*.png; do
-            sips -Z 1600 -s format jpeg -s formatOptions 60 "$f" --out x.jpg >/dev/null
-            echo "IMG $f $(base64 -i x.jpg | tr -d '\n')"
-          done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Klappbar
@@ -115,8 +59,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
           name: Klappbar
       - name: Veröffentlichen

@@ -4,7 +4,7 @@ Klappbar tidies up your Mac's menu bar. Icons you rarely need move into a small 
 
 ![Menu bar with all icons, and below it the tidy menu bar with the folder](docs/images/menu-bar.png)
 
-> **Status:** Version 1.2 has not been compiled or tested on a Mac yet. All images here are mockups based on the measurements in the code, and the apps in them are made up. Real screenshots will follow after the first run.
+> **Status:** Version 1.2 was compiled and tested on macOS 27.0.1 on a GitHub build machine: hiding, the folder, the options menu and the app selection work. Not tested yet are ⌘-dragging and opening the menus of running apps, because both need the Accessibility permission. The images here are mockups with made-up apps. Real screenshots will follow.
 
 The app's interface is in German. This README gives the German labels with a translation.
 
