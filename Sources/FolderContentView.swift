@@ -4,6 +4,8 @@ import SwiftUI
 /// Dimensions of the three views; they determine the size of the window.
 struct FolderLayout {
     static let margin: CGFloat = 14
+    /// Height of the row with the Quit button below the apps.
+    static let footer: CGFloat = 40
     let content: FolderContent
     let count: Int
 
@@ -13,11 +15,11 @@ struct FolderLayout {
         switch content {
         case .grid:
             let lines = (count + columns - 1) / columns
-            return CGSize(width: CGFloat(columns) * 92 + 16, height: CGFloat(lines) * 92 + 16)
+            return CGSize(width: CGFloat(columns) * 92 + 16, height: CGFloat(lines) * 92 + 16 + Self.footer)
         case .list:
-            return CGSize(width: 240, height: CGFloat(count) * 36 + 12)
+            return CGSize(width: 240, height: CGFloat(count) * 36 + 12 + Self.footer)
         case .fan, .automatic:
-            return CGSize(width: 280, height: CGFloat(count) * 56)
+            return CGSize(width: 280, height: CGFloat(count) * 56 + Self.footer)
         }
     }
 
@@ -32,6 +34,7 @@ struct FolderContentView: View {
     let layout: FolderLayout
     let height: CGFloat
     let open: (String) -> Void
+    let quit: () -> Void
 
     var body: some View {
         framed
@@ -42,17 +45,23 @@ struct FolderContentView: View {
     @ViewBuilder
     private var framed: some View {
         if layout.content == .fan {
-            scroll
+            stacked
         } else {
-            scroll
+            stacked
                 .background(RoundedRectangle(cornerRadius: 16).fill(.regularMaterial))
                 .clipShape(RoundedRectangle(cornerRadius: 16))
                 .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 4)
         }
     }
 
-    private var scroll: some View {
-        ScrollView(.vertical, showsIndicators: false) { items }
+    /// The Quit button stays in view even if the apps have to scroll.
+    private var stacked: some View {
+        VStack(spacing: 0) {
+            ScrollView(.vertical, showsIndicators: false) { items }
+            if layout.content != .fan { Divider() }
+            QuitItem(content: layout.content, quit: quit)
+                .frame(height: FolderLayout.footer - (layout.content == .fan ? 0 : 1))
+        }
     }
 
     @ViewBuilder
@@ -131,6 +140,62 @@ private struct FolderItem: View {
             .opacity(row.running ? 1 : 0.45)
             .contentShape(Rectangle())
     }
+
+    private var highlight: some View {
+        RoundedRectangle(cornerRadius: 8).fill(hovered ? Color.accentColor : Color.black.opacity(0.001))
+    }
+}
+
+private struct QuitItem: View {
+    let content: FolderContent
+    let quit: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: quit) { label }
+            .buttonStyle(.plain)
+            .onHover { hovered = $0 }
+    }
+
+    @ViewBuilder
+    private var label: some View {
+        switch content {
+        case .grid:
+            Text("Quit Klappbar").font(.system(size: 11)).lineLimit(1)
+                .foregroundColor(hovered ? .white : .primary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 28)
+                .background(highlight)
+                .padding(.horizontal, 8)
+        case .list:
+            HStack(spacing: 10) {
+                Image(systemName: "power").frame(width: 22)
+                Text("Quit Klappbar").font(.system(size: 13)).lineLimit(1)
+                Spacer()
+            }
+            .foregroundColor(hovered ? .white : .primary)
+            .padding(.horizontal, 8)
+            .frame(height: 30)
+            .background(highlight)
+            .padding(.horizontal, 6)
+        case .fan, .automatic:
+            HStack(spacing: 10) {
+                Spacer()
+                Text("Quit Klappbar").font(.system(size: 13)).lineLimit(1)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(fanFill))
+                Image(systemName: "power").font(.system(size: 13, weight: .semibold))
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(fanFill))
+                    .frame(width: 46)
+            }
+            .foregroundColor(.white)
+            .padding(.trailing, 6)
+        }
+    }
+
+    private var fanFill: Color { hovered ? Color.accentColor : Color.black.opacity(0.75) }
 
     private var highlight: some View {
         RoundedRectangle(cornerRadius: 8).fill(hovered ? Color.accentColor : Color.black.opacity(0.001))
