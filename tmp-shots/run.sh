@@ -34,26 +34,29 @@ defaults delete no.timoamling.klappbar
 defaults write no.timoamling.klappbar hidden -array $B.Archive $B.Chat $B.Clips
 defaults write no.timoamling.klappbar display stack
 for n in Archive Chat Clips Sunny Stopwatch Jukebox; do open /Applications/$n.app; sleep 1; done
-/Applications/Klappbar.app/Contents/MacOS/Klappbar & sleep 6
-pkill -f universalAccessAuthWarn
-bar "one display, collapsed"
+K=/Applications/Klappbar.app/Contents/MacOS/Klappbar
+walk() { ./ui move 300 400; for k in 1 2 3 4 5; do left; done; for k in 1 2 3 4; do bar "$1, desktop $k"; right; done; }
+rehold() { open /Applications/Safe.app; sleep 2; pkill -x Safe; sleep 2; }
+$K & sleep 6; pkill -f universalAccessAuthWarn; pkill -x Klappbar; sleep 1
 ./vdisplay & sleep 5
-plus 960 1892 1
-plus -800 -28 2
+plus 960 1892 1; plus -800 -28 2
 ./win 0 Main1 & sleep 2
 ./win 1 Ext1 & sleep 2
-./ui move -800 500; ./ui left -800 700; sleep 1; right; ./spaces list
-./win 1 Ext2 & sleep 2
-./ui move -800 500; right; ./win 1 Ext3 & sleep 2
-bar "external plugged in"
-bar "both displays"
-pkill -x vdisplay; sleep 6
-walk "unplugged"
-walk "unplugged, second round"
-open /Applications/Safe.app; sleep 3
-walk "after a new app (list applied again)"
-pkill -x Klappbar; sleep 2
-walk "Klappbar quit"
+./ui left -800 700; sleep 1; right; ./win 1 Ext2 & sleep 2
+echo "#### A: Klappbar launched and list renewed while the external display is there"
+$K & sleep 5; rehold; bar "A plugged"
+pkill -x vdisplay; sleep 6; walk "A"
+echo "#### B: plugged in again as the main display"
+./vdisplay & sleep 6; ./spaces extmain; sleep 3; rehold; bar "B plugged"
+pkill -x vdisplay; sleep 6; walk "B"
+echo "#### C: full-screen window on the external display"
+./vdisplay & sleep 6; ./win 1 Full full & sleep 5; rehold; bar "C plugged"
+pkill -x vdisplay; sleep 6; walk "C"
+echo "#### D: list renewed right after unplugging"
+./vdisplay & sleep 6; pkill -x vdisplay; rehold; walk "D"
+echo "#### E: without Klappbar"
+pkill -x Klappbar; ./vdisplay & sleep 6; pkill -x vdisplay; sleep 6; walk "E"
+log show --last 10m --style compact --predicate 'process == "MenuBarAgent" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "assessment" OR eventMessage CONTAINS[c] "display")' | cut -c1-260 | awk '!s[substr($0,60)]++' | head -150 | sed 's/^/LOG /'
 for f in out/*; do
   n=$(basename ${f%.*}); base64 -i $f | tr -d '\n' | fold -w 8000 | sed "s/^/IMG:$n:/"; echo
 done

@@ -38,6 +38,13 @@ case "items":
               let bar = attr(AXUIElementCreateApplication(r.processIdentifier), "AXExtrasMenuBar") else { continue }
         print("  item", b, kids(bar as! AXUIElement).map { let f = frame($0); return "\(Int(f.minX)),\(Int(f.minY)) w\(Int(f.width))" })
     }
+case "extmain":
+    var ids = [CGDirectDisplayID](repeating: 0, count: 4), n: UInt32 = 0
+    CGGetActiveDisplayList(4, &ids, &n)
+    let ext = ids.prefix(Int(n)).first { $0 != CGMainDisplayID() } ?? 0, old = CGMainDisplayID()
+    var c: CGDisplayConfigRef?; CGBeginDisplayConfiguration(&c)
+    CGConfigureDisplayOrigin(c, ext, 0, 0); CGConfigureDisplayOrigin(c, old, 1600, 0)
+    print("  extmain", CGCompleteDisplayConfiguration(c, .forSession).rawValue)
 case "mc":
     typealias Send = @convention(c) (CFString, Int32) -> Int32
     let f = dlsym(dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_NOW), "CoreDockSendNotification")
