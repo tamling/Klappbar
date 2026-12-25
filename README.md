@@ -87,9 +87,11 @@ Opening the menu needs the Accessibility permission. Without it, a click simply 
 
 ![App selection with a folder for hidden apps, a folder for visible apps, and a switch for each app](docs/images/app-selection.png)
 
-The blue folder **Hidden** holds the hidden apps, the grey folder **Visible** the visible ones. Switch on means visible, switch off means hidden, and the app moves to the other folder when you flip it. An orange exclamation mark means the app is not running from `/Applications`. macOS then always hides it while the bar is collapsed.
+The colored folder **Hidden** holds the hidden apps, the grey folder **Visible** the visible ones. Switch on means visible, switch off means hidden, and the app moves to the other folder when you flip it. An orange exclamation mark means the app is not running from `/Applications`. macOS then always hides it while the bar is collapsed.
 
 The grey tiles are macOS's own icons. You can hide these: battery, Bluetooth, clock, display, keyboard brightness, sound, Wi-Fi / LAN, screen mirroring, Control Center, Spotlight, the input menu, and Time Machine together with VPN.
+
+**Color…** opens macOS's color picker, so you can give the folder a color of your own. Text and switches adapt to it. **Reset** brings back the light blue.
 
 The three lines at the bottom show whether everything Klappbar needs is in place: the Accessibility permission, the right folder and a macOS version that supports hiding.
 

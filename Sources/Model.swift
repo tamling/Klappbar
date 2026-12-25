@@ -25,12 +25,18 @@ final class Model: ObservableObject {
     @Published private(set) var folded = false
     @Published var display: FolderDisplay { didSet { defaults.set(display.rawValue, forKey: "display") } }
     @Published var content: FolderContent { didSet { defaults.set(content.rawValue, forKey: "content") } }
+    @Published var folderColor: FolderColor {
+        didSet { defaults.set(folderColor == .standard ? nil : folderColor.hex, forKey: "folderColor") }
+    }
     @Published private(set) var trusted = MenuBarReader.isTrusted
     @Published private(set) var message: String?
     @Published private(set) var startsAtLogin = SMAppService.mainApp.status == .enabled
 
     /// Center of the folder icon and screen width; provided by the AppDelegate.
     var arrow: () -> (x: Double, screen: ClosedRange<Double>)? = { nil }
+
+    /// Opens macOS's color picker; provided by the AppDelegate.
+    var chooseFolderColor: () -> Void = {}
 
     /// Called once the user has granted the permission.
     var onTrusted: () -> Void = {}
@@ -57,6 +63,7 @@ final class Model: ObservableObject {
         known = Set(defaults.stringArray(forKey: "known") ?? [])
         display = FolderDisplay(rawValue: defaults.string(forKey: "display") ?? "") ?? .folder
         content = FolderContent(rawValue: defaults.string(forKey: "content") ?? "") ?? .fan
+        folderColor = FolderColor(hex: defaults.string(forKey: "folderColor") ?? "") ?? .standard
         mouse.onCommandDragEnd = { [weak self] in self?.commandDragEnded() }
         mouse.onPlainClick = { [weak self] point in self?.menuBarClicked(at: point) }
         runningObserver = NSWorkspace.shared.observe(\.runningApplications) { [weak self] _, _ in
@@ -66,6 +73,11 @@ final class Model: ObservableObject {
     }
 
     var hasHiddenApps: Bool { !hidden.isEmpty }
+
+    func resetFolderColor() {
+        folderColor = .standard
+        if NSColorPanel.sharedColorPanelExists { NSColorPanel.shared.color = folderColor.nsColor }
+    }
 
     // MARK: Collapsing and expanding
 

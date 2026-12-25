@@ -2,7 +2,7 @@ import AppKit
 import Combine
 import SwiftUI
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let model = Model()
     private let updates = UpdateChecker()
     private let popover = NSPopover()
@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateIcon()
 
         popover.behavior = .transient
+        popover.delegate = self
         // Set a fixed size up front: if the window only grows after opening, it sticks out of the top of the screen.
         let selection = NSHostingController(rootView: PanelView(model: model))
         selection.sizingOptions = []
@@ -33,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let window = self?.item.button?.window, let screen = window.screen else { return nil }
             return (x: Double(window.frame.midX), screen: Double(screen.frame.minX)...Double(screen.frame.maxX))
         }
+        model.chooseFolderColor = { [weak self] in self?.showColorPanel() }
         model.onTrusted = { [weak self] in
             guard let self = self, !self.model.hasHiddenApps, !self.popover.isShown else { return }
             self.showSelection()
@@ -230,6 +232,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.refresh()
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+    }
+
+    // MARK: Color of the folder
+
+    private func showColorPanel() {
+        guard let window = popover.contentViewController?.view.window, let screen = window.screen else { return }
+        let colors = NSColorPanel.shared
+        colors.showsAlpha = false
+        colors.isContinuous = true
+        // No target while the current color is set, so that only the user's choice counts as a change.
+        colors.setTarget(nil)
+        colors.color = model.folderColor.nsColor
+        colors.setTarget(self)
+        colors.setAction(#selector(colorChanged(_:)))
+        NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: colors)
+        NotificationCenter.default.addObserver(self, selector: #selector(colorPanelCloses),
+                                               name: NSWindow.willCloseNotification, object: colors)
+        // A transient popover would close with the first click into the color picker.
+        popover.behavior = .applicationDefined
+        colors.level = NSWindow.Level(rawValue: window.level.rawValue + 1)
+        let left = window.frame.minX - colors.frame.width - 8
+        colors.setFrameTopLeftPoint(NSPoint(x: left >= screen.visibleFrame.minX ? left : window.frame.maxX + 8,
+                                            y: window.frame.maxY - 16))
+        colors.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func colorChanged(_ sender: NSColorPanel) {
+        guard let color = FolderColor(sender.color), color != model.folderColor else { return }
+        model.folderColor = color
+    }
+
+    @objc private func colorPanelCloses() { popover.behavior = .transient }
+
+    func popoverDidClose(_ notification: Notification) {
+        popover.behavior = .transient
+        if NSColorPanel.sharedColorPanelExists { NSColorPanel.shared.close() }
+    }
+
+    /// While the color picker is open, the popover no longer closes by itself when the user clicks elsewhere.
+    func applicationDidResignActive(_ notification: Notification) {
+        if popover.isShown, popover.behavior == .applicationDefined { popover.performClose(nil) }
     }
 }
 
