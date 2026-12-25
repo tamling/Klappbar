@@ -10,6 +10,15 @@ struct AppRow: Identifiable {
     let note: String?
 }
 
+/// One line of the traffic light in the app selection.
+struct Check: Identifiable {
+    enum State { case good, limited, bad }
+    let id: String
+    let state: State
+    let text: String
+    let help: String
+}
+
 final class Model: ObservableObject {
     @Published private(set) var hiddenRows: [AppRow] = []
     @Published private(set) var visibleRows: [AppRow] = []
@@ -22,6 +31,9 @@ final class Model: ObservableObject {
 
     /// Center of the folder icon and screen width; provided by the AppDelegate.
     var arrow: () -> (x: Double, screen: ClosedRange<Double>)? = { nil }
+
+    /// Called once the user has granted the permission.
+    var onTrusted: () -> Void = {}
 
     private let own = Bundle.main.bundleIdentifier ?? "no.timoamling.klappbar"
     private let defaults = UserDefaults.standard
@@ -74,7 +86,8 @@ final class Model: ObservableObject {
             return
         }
         lastAllowed = currentAllowList()
-        restriction.hold(lastAllowed) { [weak self] error in
+        let visible = Logic.allowedSystemItems(hidden: hidden.subtracting([revealed].compactMap { $0 }))
+        restriction.hold(lastAllowed, systemItems: visible) { [weak self] error in
             guard let self = self else { return }
             self.folded = error == nil
             self.message = error.map { "macOS refused to hide the icons: \($0.localizedDescription)" }
@@ -105,11 +118,32 @@ final class Model: ObservableObject {
         startsAtLogin = SMAppService.mainApp.status == .enabled
     }
 
+    // MARK: Traffic light
+
+    var checks: [Check] {
+        let installed = Bundle.main.bundlePath.hasPrefix("/Applications/")
+        let available = Restriction.isAvailable
+        return [
+            Check(id: "accessibility", state: trusted ? .good : .limited,
+                  text: trusted ? "Accessibility: allowed" : "Accessibility: not allowed",
+                  help: trusted ? "Klappbar can see which apps have an icon and open their menus."
+                      : "Without it, the list is only a guess, and app menus and ⌘-dragging do not work."),
+            Check(id: "folder", state: installed ? .good : .bad,
+                  text: installed ? "In the Applications folder" : "Not in the Applications folder",
+                  help: "Klappbar only works from /Applications."),
+            Check(id: "macos", state: available ? .good : .bad,
+                  text: available ? "macOS supports hiding" : "macOS does not support hiding",
+                  help: "Klappbar needs macOS 27."),
+        ]
+    }
+
     // MARK: Opening an app from the folder
 
     /// If the app is running and the permission is granted, its own menu opens. Otherwise the app is opened.
     func open(_ bundle: String) {
-        guard runningBundles().contains(bundle), MenuBarReader.isTrusted else { return launch(bundle) }
+        let isSystemItem = SystemItem.with(id: bundle) != nil
+        guard MenuBarReader.isTrusted else { return isSystemItem ? requestTrust() : launch(bundle) }
+        guard isSystemItem || runningBundles().contains(bundle) else { return launch(bundle) }
         revealToken += 1
         let token = revealToken
         guard folded else { return pressIcon(bundle, token: token, attempts: 1) }
@@ -172,6 +206,16 @@ final class Model: ObservableObject {
         readIcons()
     }
 
+    /// Asks once per version: after an update macOS may no longer accept the earlier permission.
+    /// Returns whether macOS is showing its dialog now.
+    func requestTrustOnce() -> Bool {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        guard !MenuBarReader.isTrusted, defaults.string(forKey: "askedForTrust") != version else { return false }
+        defaults.set(version, forKey: "askedForTrust")
+        requestTrust()
+        return true
+    }
+
     func requestTrust() {
         MenuBarReader.requestTrust()
         trustTimer?.invalidate()
@@ -179,6 +223,7 @@ final class Model: ObservableObject {
             guard MenuBarReader.isTrusted else { return }
             timer.invalidate()
             self?.refresh()
+            self?.onTrusted()
         }
     }
 
@@ -231,14 +276,22 @@ final class Model: ObservableObject {
         for app in NSWorkspace.shared.runningApplications {
             guard let bundle = app.bundleIdentifier, rows[bundle] == nil, Logic.isManageable(bundle, own: own),
                   let url = app.bundleURL, url.pathExtension == "app" else { continue }
-            // With Accessibility only apps that really have an icon, otherwise all running apps.
-            guard hidden.contains(bundle)
-                    || (trusted ? known.contains(bundle) : app.activationPolicy != .prohibited) else { continue }
+            // With Accessibility only apps that really have an icon, otherwise a guess.
+            guard hidden.contains(bundle) || (trusted ? known.contains(bundle)
+                    : app.activationPolicy != .prohibited
+                        && Logic.isLikelyMenuBarApp(bundle, hasDockIcon: app.activationPolicy == .regular))
+            else { continue }
             let path = url.resolvingSymlinksInPath().path
-            rows[bundle] = AppRow(id: bundle, name: app.localizedName ?? bundle,
-                                  icon: NSWorkspace.shared.icon(forFile: url.path), running: true,
+            let agent = SystemItem.agents[bundle]
+            rows[bundle] = AppRow(id: bundle, name: agent?.name ?? app.localizedName ?? bundle,
+                                  icon: agent.map { Self.systemIcon($0.symbol) }
+                                      ?? NSWorkspace.shared.icon(forFile: url.path), running: true,
                                   note: Logic.staysVisible(path: path) ? nil
                                       : "Not running from /Applications: macOS always hides it while collapsed")
+        }
+        for item in SystemItem.all where hidden.contains(item.id) || !trusted || known.contains(item.id) {
+            rows[item.id] = AppRow(id: item.id, name: item.name, icon: Self.systemIcon(item.symbol),
+                                   running: true, note: nil)
         }
         for bundle in hidden where rows[bundle] == nil {
             let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundle)
@@ -249,6 +302,23 @@ final class Model: ObservableObject {
         let sorted = rows.values.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         hiddenRows = sorted.filter { hidden.contains($0.id) }
         visibleRows = sorted.filter { !hidden.contains($0.id) }
+    }
+
+    /// Grey tile with a white symbol, so that macOS items sit next to app icons without looking out of place.
+    private static func systemIcon(_ symbol: String) -> NSImage {
+        NSImage(size: NSSize(width: 64, height: 64), flipped: false) { rect in
+            NSColor(white: 0.42, alpha: 1).setFill()
+            NSBezierPath(roundedRect: rect.insetBy(dx: 5, dy: 5), xRadius: 13, yRadius: 13).fill()
+            let style = NSImage.SymbolConfiguration(pointSize: 26, weight: .medium)
+                .applying(NSImage.SymbolConfiguration(paletteColors: [.white]))
+            guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+                .withSymbolConfiguration(style) else { return true }
+            let scale = min(1, 40 / max(image.size.width, image.size.height))
+            let size = NSSize(width: image.size.width * scale, height: image.size.height * scale)
+            image.draw(in: NSRect(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2,
+                                  width: size.width, height: size.height))
+            return true
+        }
     }
 
     // MARK: Mouse

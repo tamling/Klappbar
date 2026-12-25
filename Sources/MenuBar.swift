@@ -3,17 +3,15 @@ import ApplicationServices
 
 /// Holds the macOS visibility list. When the process ends, macOS shows everything again by itself.
 final class Restriction {
-    // Always allow the clock, battery, Wi-Fi etc.; macOS ignores unknown numbers.
-    private static let systemItems = (0..<64).map { NSNumber(value: $0) }
     private var handle: Any?
     private var generation = 0
 
     static var isAvailable: Bool { HBNativeVisibilityIsAvailable() }
 
-    func hold(_ allowed: [String], completion: @escaping (Error?) -> Void) {
+    func hold(_ allowed: [String], systemItems: [Int], completion: @escaping (Error?) -> Void) {
         generation += 1
         let current = generation
-        HBNativeVisibilityActivate(Self.systemItems, allowed) { [weak self] newHandle, error in
+        HBNativeVisibilityActivate(systemItems.map { NSNumber(value: $0) }, allowed) { [weak self] newHandle, error in
             guard let self = self, current == self.generation else {
                 if let stale = newHandle { HBNativeVisibilityInvalidate(stale) }
                 return
@@ -58,9 +56,15 @@ enum MenuBarReader {
             let lock = NSLock()
             DispatchQueue.concurrentPerform(iterations: apps.count) { index in
                 let app = apps[index]
-                let frames = extras(of: app.pid, timeout: 0.4).compactMap { frame(of: $0) }
+                let items: [(bundle: String, midX: Double)] = app.bundle == Logic.menuBarAgent
+                    ? systemItems(of: app.pid, timeout: 0.4).compactMap { item in
+                        frame(of: item.element).map { (bundle: item.id, midX: Double($0.midX)) }
+                    }
+                    : extras(of: app.pid, timeout: 0.4).compactMap { item in
+                        frame(of: item).map { (bundle: app.bundle, midX: Double($0.midX)) }
+                    }
                 lock.lock()
-                frames.forEach { found.append((bundle: app.bundle, midX: Double($0.midX))) }
+                found += items
                 lock.unlock()
             }
             DispatchQueue.main.async { completion(found) }
@@ -69,9 +73,11 @@ enum MenuBarReader {
 
     enum PressResult { case pressed, noItem, refused }
 
-    /// Presses an app's icon so that its own menu opens.
+    /// Presses the icon of an app or a macOS item so that its own menu opens.
     static func press(bundle: String, completion: @escaping (PressResult) -> Void) {
-        let pids = NSRunningApplication.runningApplications(withBundleIdentifier: bundle).map { $0.processIdentifier }
+        let isSystemItem = SystemItem.with(id: bundle) != nil
+        let owner = isSystemItem ? Logic.menuBarAgent : bundle
+        let pids = NSRunningApplication.runningApplications(withBundleIdentifier: owner).map { $0.processIdentifier }
         let primaryTop = NSScreen.screens.first?.frame.maxY ?? 0
         // A hidden icon reports outdated coordinates outside the bar.
         let bars = NSScreen.screens.map { screen in
@@ -81,7 +87,10 @@ enum MenuBarReader {
         DispatchQueue.global(qos: .userInteractive).async {
             var result = PressResult.noItem
             search: for pid in pids {
-                for item in extras(of: pid, timeout: 0.5) {
+                let items = isSystemItem
+                    ? systemItems(of: pid, timeout: 0.5).filter { $0.id == bundle }.map { $0.element }
+                    : extras(of: pid, timeout: 0.5)
+                for item in items {
                     guard let frame = frame(of: item),
                           bars.contains(where: { $0.contains(CGPoint(x: frame.midX, y: frame.midY)) }) else { continue }
                     result = .refused
@@ -101,7 +110,10 @@ enum MenuBarReader {
 
     /// Menus and popovers are at window level 101 or higher.
     static func hasOpenMenu(bundle: String) -> Bool {
-        let pids = Set(NSRunningApplication.runningApplications(withBundleIdentifier: bundle).map { $0.processIdentifier })
+        // Control Center shows the menus of macOS's own items.
+        let owners = SystemItem.with(id: bundle) == nil ? [bundle] : ["com.apple.controlcenter", Logic.menuBarAgent]
+        let pids = Set(owners.flatMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0) }
+            .map { $0.processIdentifier })
         let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
         return windows.contains { window in
             guard let pid = window[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid),
@@ -112,13 +124,17 @@ enum MenuBarReader {
 
     /// Frames of the clock on all screens (coordinates from the top left).
     static func clockFrames() -> [CGRect] {
-        guard let agent = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.MenuBarAgent").first
+        guard let agent = NSRunningApplication.runningApplications(withBundleIdentifier: Logic.menuBarAgent).first
         else { return [] }
-        return extras(of: agent.processIdentifier, timeout: 0.5).flatMap { group -> [CGRect] in
-            ([group] + children(of: group)).compactMap { item -> CGRect? in
-                guard value(of: item, "AXIdentifier") as? String == "com.apple.menuextra.clock" else { return nil }
-                return frame(of: item)
-            }
+        return systemItems(of: agent.processIdentifier, timeout: 0.5)
+            .filter { $0.id == "com.apple.menuextra.clock" }.compactMap { frame(of: $0.element) }
+    }
+
+    /// macOS's own items, which sit one level deeper than those of other apps.
+    private static func systemItems(of pid: pid_t, timeout: Float) -> [(id: String, element: AXUIElement)] {
+        extras(of: pid, timeout: timeout).flatMap { [$0] + children(of: $0) }.compactMap { element in
+            guard let id = value(of: element, "AXIdentifier") as? String, SystemItem.with(id: id) != nil else { return nil }
+            return (id: id, element: element)
         }
     }
 

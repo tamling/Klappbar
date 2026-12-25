@@ -20,10 +20,55 @@ enum FolderContent: String, CaseIterable {
 
 enum Side: Equatable { case left, right }
 
+/// A menu bar item that belongs to macOS itself.
+struct SystemItem {
+    /// Number in macOS's visibility list (MBSystemItemIdentifier).
+    let number: Int
+    /// Accessibility identifier of the icon; Klappbar uses it like a bundle identifier.
+    let id: String
+    let name: String
+    let symbol: String
+
+    static let all: [SystemItem] = [
+        SystemItem(number: 0, id: "com.apple.menuextra.battery", name: "Battery", symbol: "battery.100"),
+        SystemItem(number: 1, id: "com.apple.menuextra.bluetooth", name: "Bluetooth", symbol: "dot.radiowaves.left.and.right"),
+        SystemItem(number: 2, id: "com.apple.menuextra.clock", name: "Clock", symbol: "clock"),
+        SystemItem(number: 3, id: "com.apple.menuextra.display", name: "Display", symbol: "display"),
+        SystemItem(number: 4, id: "com.apple.menuextra.keyboard-brightness", name: "Keyboard Brightness", symbol: "light.max"),
+        SystemItem(number: 5, id: "com.apple.menuextra.sound", name: "Sound", symbol: "speaker.wave.2.fill"),
+        SystemItem(number: 6, id: "com.apple.menuextra.wifi", name: "Wi-Fi / LAN", symbol: "wifi"),
+        SystemItem(number: 7, id: "com.apple.menuextra.screen-mirroring", name: "Screen Mirroring", symbol: "rectangle.on.rectangle"),
+        SystemItem(number: 8, id: "com.apple.menuextra.controlcenter", name: "Control Center", symbol: "switch.2"),
+    ]
+
+    static func with(id: String) -> SystemItem? { all.first { $0.id == id } }
+
+    /// Apple's background apps whose icons macOS hides like those of any other app.
+    static let agents: [String: (name: String, symbol: String)] = [
+        "com.apple.campo": ("Spotlight", "magnifyingglass"),
+        "com.apple.TextInputMenuAgent": ("Input Menu", "keyboard"),
+        "com.apple.systemuiserver": ("Time Machine & VPN", "clock.arrow.circlepath"),
+    ]
+}
+
 enum Logic {
-    /// macOS's own items (clock, Wi-Fi, Control Center) cannot be hidden per app.
+    /// The process that draws macOS's own items. Those are switched one by one, not through their process.
+    static let menuBarAgent = "com.apple.MenuBarAgent"
+
     static func isManageable(_ bundle: String, own: String) -> Bool {
-        bundle != own && !bundle.hasPrefix("com.apple.")
+        ![own, menuBarAgent, "com.apple.controlcenter"].contains(bundle)
+    }
+
+    /// Without Accessibility nobody tells us which apps have an icon. Apps without a Dock icon
+    /// are the best guess; ordinary Dock apps are left out.
+    static func isLikelyMenuBarApp(_ bundle: String, hasDockIcon: Bool) -> Bool {
+        bundle.hasPrefix("com.apple.") ? SystemItem.agents[bundle] != nil : !hasDockIcon
+    }
+
+    /// Unknown numbers are ignored by macOS, so future items stay visible.
+    static func allowedSystemItems(hidden: Set<String>) -> [Int] {
+        let off = Set(SystemItem.all.filter { hidden.contains($0.id) }.map { $0.number })
+        return (0..<64).filter { !off.contains($0) }
     }
 
     /// All running apps except those switched off. Klappbar itself must always be included,

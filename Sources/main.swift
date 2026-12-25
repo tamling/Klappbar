@@ -32,6 +32,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let window = self?.item.button?.window, let screen = window.screen else { return nil }
             return (x: Double(window.frame.midX), screen: Double(screen.frame.minX)...Double(screen.frame.maxX))
         }
+        model.onTrusted = { [weak self] in
+            guard let self = self, !self.model.hasHiddenApps, !self.popover.isShown else { return }
+            self.showSelection()
+        }
         // The notification arrives before the change, so draw in the next run loop pass.
         modelObserver = model.objectWillChange.sink { [weak self] _ in
             DispatchQueue.main.async { self?.updateIcon() }
@@ -39,7 +43,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self = self else { return }
             self.model.refresh()
-            if self.model.hasHiddenApps { self.model.setFolded(true) } else { self.showSelection() }
+            let isAsking = self.model.requestTrustOnce()
+            if self.model.hasHiddenApps {
+                self.model.setFolded(true)
+            } else if !isAsking {
+                // The selection would cover macOS's permission dialog; it opens once the permission is granted.
+                self.showSelection()
+            }
         }
     }
 

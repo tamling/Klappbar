@@ -89,8 +89,34 @@ struct FolderView: View {
     }
 }
 
+/// Traffic light for permissions and requirements. Shape and text say the same as the color.
+struct StatusView: View {
+    let checks: [Check]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(checks) { check in
+                HStack(spacing: 6) {
+                    symbol(check.state)
+                    Text(check.text).font(.system(size: 11))
+                }
+                .help(check.help)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func symbol(_ state: Check.State) -> some View {
+        switch state {
+        case .good: return Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
+        case .limited: return Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.yellow)
+        case .bad: return Image(systemName: "xmark.octagon.fill").foregroundColor(.red)
+        }
+    }
+}
+
 struct PanelView: View {
-    static let size = CGSize(width: 380, height: 540)
+    static let size = CGSize(width: 380, height: 600)
     @ObservedObject var model: Model
 
     var body: some View {
@@ -114,9 +140,16 @@ struct PanelView: View {
                 }
                 .animation(.easeInOut(duration: 0.25), value: model.hiddenRows.map { $0.id })
             }
+            StatusView(checks: model.checks)
             if !model.trusted {
-                Button("Allow ⌘-Dragging…") { model.requestTrust() }
-                    .help("Asks for the Accessibility permission")
+                HStack(alignment: .top) {
+                    Text("Shows exactly the apps with an icon, opens their menus and allows ⌘-dragging. "
+                         + "Already switched on? Remove Klappbar from the list there and add it again.")
+                        .font(.caption).foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Allow Accessibility…") { model.requestTrust() }
+                }
             }
             HStack {
                 Toggle("Open at Login", isOn: Binding(
