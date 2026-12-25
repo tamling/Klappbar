@@ -6,7 +6,7 @@ Klappbar tidies up your Mac's menu bar. Icons you rarely need move into a small 
 
 ![Menu bar with all icons, and below it the tidy menu bar with the folder](docs/images/menu-bar.png)
 
-> **Status:** Version 1.2 was compiled and tested on macOS 27.0.1 on a GitHub build machine: hiding, the folder, the options menu and the app selection work. Not tested yet are ⌘-dragging and opening the menus of running apps, because both need the Accessibility permission. The images here are mockups with made-up apps. Real screenshots will follow.
+> **Status:** Klappbar is new. It is tested on macOS 27.0.1 on a GitHub build machine with sample apps: hiding, all views, the app selection, opening a running app's menu and ⌘-dragging work. The images here are still mockups with made-up apps, real screenshots will follow. Real apps may still behave differently, so please [report](https://github.com/tamling/Klappbar/issues) what doesn't work.
 
 The app's interface is in German. This README gives the German labels with a translation.
 
@@ -89,13 +89,17 @@ Klappbar needs no screen recording and no network access. Its only permission is
 | Apps listed in the selection | all running apps | only apps with a menu bar icon |
 | Clicking the clock while collapsed | first click expands the bar, second click opens Notification Center | opens Notification Center |
 
-To grant it, click **⌘-Ziehen erlauben …** (allow ⌘-dragging) in the app selection. You may have to grant it again each time you compile the app.
+To grant it, click **⌘-Ziehen erlauben …** (allow ⌘-dragging) in the app selection. You may have to grant it again after each update, because the app is not signed with an Apple developer certificate.
 
 ## Known limitations
 
 - Hiding relies on a private Apple interface. Any macOS update can change it.
 - Icons that belong to macOS, such as Wi-Fi or the clock, cannot be hidden individually.
 - While icons are hidden, macOS also hides some of its own, including Focus and Now Playing ([details at Hidden Bar](https://github.com/consolelabs/hidden/blob/develop/docs/macos27-known-limits.md)).
+
+## Updates
+
+Klappbar does not update itself. Each new version appears under [Releases](https://github.com/tamling/Klappbar/releases). Quit Klappbar, replace `Klappbar.app` in the **Applications** folder and open it again. Your selection is kept. macOS may ask you to allow the new version under **Privacy & Security** once more.
 
 ## Uninstall
 
