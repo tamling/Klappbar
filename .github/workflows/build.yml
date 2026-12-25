@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Läuft auf macOS 27, der einzigen Version, die Klappbar zum Ausblenden unterstützt.
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: |
+          sw_vers
+          xcodebuild -version
+          bash build.sh --zip
+      - name: Starttest
+        run: |
+          mkdir -p shots
+          ditto -x -k dist/Klappbar.zip /Applications
+          codesign --verify --strict --verbose /Applications/Klappbar.app
+          lipo -archs /Applications/Klappbar.app/Contents/MacOS/Klappbar
+          open /Applications/Klappbar.app
+          sleep 8
+          screencapture -x shots/1-erster-start.png || true
+          pgrep -x Klappbar
+          pkill -x Klappbar
+          sleep 1
+          # Zweiter Start mit einer ausgeblendeten App: Klappbar klappt dann sofort ein.
+          defaults write no.timoamling.klappbar hidden -array com.example.klappbartest
+          open /Applications/Klappbar.app
+          sleep 8
+          screencapture -x shots/2-eingeklappt.png || true
+          pgrep -x Klappbar
+          pkill -x Klappbar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Klappbar
+          path: |
+            dist/Klappbar.zip
+            shots
