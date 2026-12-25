@@ -78,6 +78,8 @@ Opening the menu needs the Accessibility permission. Without it, a click simply 
 - **Expand Icons** temporarily shows everything in the menu bar again, **Collapse Icons** tidies it up.
 - **About Klappbar** shows the version, the license and a link to the source code.
 
+![About window with icon, version, license and links](docs/images/about.png)
+
 ### Choosing apps
 
 ![App selection with a folder for hidden apps, a folder for visible apps, and a switch for each app](docs/images/app-selection.png)
