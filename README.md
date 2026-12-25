@@ -4,9 +4,15 @@
 
 Klappbar tidies up your Mac's menu bar. Icons you rarely need move into a small folder in the bar. Click the folder to see them, much like a folder in the Dock.
 
-![Menu bar with all icons, and below it the tidy menu bar with the folder](docs/images/menu-bar.png)
+Before, with all icons:
 
-> **Status:** Klappbar is new. It is tested on macOS 27.0.1 on a GitHub build machine with sample apps: hiding, all views, the app selection, opening a running app's menu and ⌘-dragging work. The images here are still mockups with made-up apps, real screenshots will follow. Real apps may still behave differently, so please [report](https://github.com/tamling/Klappbar/issues) what doesn't work.
+![Menu bar with the icons of eight apps and the Klappbar folder](docs/images/menu-bar-expanded.png)
+
+After, with five of them in the folder:
+
+![Menu bar with only the folder and the icons of three apps](docs/images/menu-bar-collapsed.png)
+
+> **Status:** Klappbar is new. It is tested on macOS 27.0.1 on a GitHub build machine with sample apps: hiding, all views, the app selection, opening a running app's menu and ⌘-dragging work. The screenshots come from that test. Real apps may still behave differently, so please [report](https://github.com/tamling/Klappbar/issues) what doesn't work.
 
 ## Requirements
 
@@ -46,15 +52,19 @@ The script compiles the app, puts it in `/Applications`, replaces any older vers
 
 ### Opening apps
 
-![Open folder in the fan view](docs/images/folder.png)
+If the app is running, its icon appears briefly in the menu bar and its menu opens. Then the icon disappears again.
 
-If the app is running, its icon appears briefly in the menu bar and its menu opens. Then the icon disappears again. If the app is not running, its icon is dimmed and a click launches it.
+![Menu of the Notes sample app, opened from the folder](docs/images/app-menu.png)
+
+If the app is not running, its icon is dimmed and a click launches it.
 
 Opening the menu needs the Accessibility permission. Without it, a click simply opens the app. With apps that live only in the menu bar, you often won't see anything happen.
 
 ### Views
 
-![The fan, grid and list views side by side](docs/images/views.png)
+| Fan | Grid | List |
+| --- | --- | --- |
+| ![Folder opened as a fan](docs/images/view-fan.png) | ![Folder opened as a grid](docs/images/view-grid.png) | ![Folder opened as a list](docs/images/view-list.png) |
 
 **Automatic** uses the fan for up to five apps and the grid for six or more.
 
