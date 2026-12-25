@@ -27,9 +27,9 @@ case "add":
     var n = 0
     func walk(_ e: AXUIElement, _ depth: Int) {
         let id = attr(e, "AXIdentifier") as? String ?? ""
-        if id.hasPrefix("mc") { print("  ax", String(repeating: " ", count: depth), id, frame(e)) }
+        if depth < 9 && (id.hasPrefix("mc") || depth <= 2) && n < 1 { print("  ax", String(repeating: " ", count: depth), id, frame(e)) }
         if id == "mc.spaces.add" { print("  add", AXUIElementPerformAction(e, "AXPress" as CFString).rawValue); n += 1; usleep(800000) }
-        if depth < 8 { kids(e).forEach { walk($0, depth + 1) } }
+        if depth < 9 { kids(e).forEach { walk($0, depth + 1) } }
     }
     walk(dock, 0); print("  added", n)
 case "items":
@@ -38,5 +38,9 @@ case "items":
               let bar = attr(AXUIElementCreateApplication(r.processIdentifier), "AXExtrasMenuBar") else { continue }
         print("  item", b, kids(bar as! AXUIElement).map { let f = frame($0); return "\(Int(f.minX)),\(Int(f.minY)) w\(Int(f.width))" })
     }
+case "mc":
+    typealias Send = @convention(c) (CFString, Int32) -> Int32
+    let f = dlsym(dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_NOW), "CoreDockSendNotification")
+    print("  mc", f.map { unsafeBitCast($0, to: Send.self)("com.apple.expose.awake" as CFString, 0) } ?? -999)
 default: break
 }

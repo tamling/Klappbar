@@ -2,7 +2,7 @@
 # Temporary: reproduces unplugging an external display with several desktops.
 cd "$(dirname "$0")"; mkdir -p out
 B=com.example.klappbar
-swiftc sample.swift -o sample; swiftc ui.swift -o ui; swiftc spaces.swift -o spaces || exit 1
+swiftc sample.swift -o sample; swiftc ui.swift -o ui; swiftc win.swift -o win; swiftc spaces.swift -o spaces || exit 1
 clang -fobjc-arc -undefined dynamic_lookup vdisplay.m -framework Cocoa -o vdisplay || exit 1
 for n in Archive Chat Clips Jukebox Stopwatch Sunny Safe; do
   A=/Applications/$n.app; mkdir -p $A/Contents/MacOS $A/Contents/Resources
@@ -22,8 +22,12 @@ bar() { # screenshots of the menu bar of every screen
 }
 right() { osascript -e 'tell application "System Events" to key code 124 using control down'; sleep 2; }
 left() { osascript -e 'tell application "System Events" to key code 123 using control down'; sleep 2; }
-walk() { for k in 1 2 3 4; do bar "$1, desktop $k from the left"; right; done; for k in 1 2 3 4; do left; done; }
-addspace() { open -a "Mission Control"; sleep 3; ./spaces add; sleep 1; ./ui key 53 1; sleep 2; }
+walk() { for k in 1 2 3 4 5; do bar "$1, desktop $k from the left"; right; done; for k in 1 2 3 4 5; do left; done; }
+addspace() {
+  ./spaces mc; sleep 2; ./ui move 500 5; sleep 1; ./ui move 505 25; sleep 2
+  screencapture -x -D1 full.png; sips -Z 900 -s format jpeg full.png --out out/mc$1.png >/dev/null
+  ./spaces add; sleep 1; ./ui key 53 1; sleep 2; ./spaces list
+}
 defaults read com.apple.spaces spans-displays
 defaults delete no.timoamling.klappbar
 defaults write no.timoamling.klappbar hidden -array $B.Archive $B.Chat $B.Clips
@@ -33,9 +37,13 @@ for n in Archive Chat Clips Sunny Stopwatch Jukebox; do open /Applications/$n.ap
 pkill -f universalAccessAuthWarn
 bar "one display, collapsed"
 ./vdisplay & sleep 5
-addspace
+addspace 1
+./win 0 Main1 & sleep 2
+./win 1 Ext1 & sleep 2
+./ui move -800 500; ./ui left -800 700; sleep 1; right; ./spaces list
+./win 1 Ext2 & sleep 2
 bar "external plugged in"
-./ui move 300 300; sleep 1; walk "both displays, mouse on main"
+bar "both displays"
 pkill -x vdisplay; sleep 6
 walk "unplugged"
 walk "unplugged, second round"
