@@ -1,93 +1,98 @@
 # Klappbar
 
-Klappbar räumt die Menüleiste deines Macs auf. Symbole, die du selten brauchst, wandern in einen kleinen Ordner in der Leiste. Ein Klick auf den Ordner zeigt sie wie ein Ordner im Dock.
+Klappbar tidies up your Mac's menu bar. Icons you rarely need move into a small folder in the bar. Click the folder to see them, much like a folder in the Dock.
 
-![Menüleiste mit allen Symbolen und darunter aufgeräumt mit dem Ordner](docs/images/leiste.png)
+![Menu bar with all icons, and below it the tidy menu bar with the folder](docs/images/menu-bar.png)
 
-> **Stand:** Version 1.2 wurde noch nicht auf einem Mac kompiliert oder getestet. Alle Bilder hier sind nach den Maßen im Code nachgestellt und zeigen erfundene Apps. Echte Screenshots folgen nach dem ersten Lauf.
+> **Status:** Version 1.2 has not been compiled or tested on a Mac yet. All images here are mockups based on the measurements in the code, and the apps in them are made up. Real screenshots will follow after the first run.
 
-## Voraussetzungen
+The app's interface is in German. This README gives the German labels with a translation.
 
-- macOS 27. Die App startet laut Konfiguration ab macOS 14, kann dort aber nichts ausblenden.
-- Xcode zum Kompilieren. Eine fertige App zum Herunterladen gibt es noch nicht.
+## Requirements
 
-In der Beta von macOS 27.4 blockiert Apple das Ausblenden ([Bericht bei Hidden Bar](https://github.com/consolelabs/hidden/issues/646)). Klappbar nutzt dieselbe Schnittstelle und funktioniert dort deshalb voraussichtlich auch nicht.
+- macOS 27. The app is configured to launch on macOS 14 and later, but it cannot hide anything on versions before 27.
+- Xcode, to compile the app. There is no ready-made download yet.
 
-## Installieren
+In the macOS 27.4 beta, Apple blocks hiding ([report at Hidden Bar](https://github.com/consolelabs/hidden/issues/646)). Klappbar uses the same interface, so it probably won't work there either.
 
-1. Beende andere Apps, die die Menüleiste verwalten, zum Beispiel Thaw oder Hidden Bar.
-2. Führe im Terminal aus:
+## Install
+
+1. Quit other apps that manage the menu bar, such as Thaw or Hidden Bar.
+2. Run in Terminal:
 
    ```bash
    git clone https://github.com/tamling/Klappbar.git
    bash Klappbar/build.sh
    ```
 
-Das Skript kompiliert die App, legt sie nach `/Applications` und startet sie. Eine ältere Klappbar-Version dort wird ersetzt. Klappbar muss in `/Applications` bleiben, sonst blendet macOS auch den Ordner selbst aus.
+The script compiles the app, puts it in `/Applications` and launches it. It replaces any older version of Klappbar there. Klappbar has to stay in `/Applications`, otherwise macOS hides the folder itself too.
 
-Beim ersten Start öffnet sich die Auswahl von selbst. Schalte dort die Apps aus, die in den Ordner sollen.
+On first launch, the app selection opens by itself. Switch off the apps that should go into the folder.
 
-## Bedienung
+## Usage
 
-| Aktion | Ergebnis |
+| Action | Result |
 | --- | --- |
-| Klick auf den Ordner | zeigt die ausgeblendeten Apps |
-| Klick auf eine App im Ordner | klappt das Menü der App auf oder startet sie |
-| Rechtsklick oder ⌃-Klick auf den Ordner | öffnet die Einstellungen |
-| ⌘ halten und ein Symbol ziehen | links vom Ordner wird es ausgeblendet, rechts davon bleibt es sichtbar |
+| Click the folder | shows the hidden apps |
+| Click an app in the folder | opens the app's menu, or launches the app |
+| Right-click or ⌃-click the folder | opens the options menu |
+| Hold ⌘ and drag an icon | left of the folder it gets hidden, right of it stays visible |
 
-### Apps öffnen
+### Opening apps
 
-![Geöffneter Ordner in der Ansicht Fächer](docs/images/ordner.png)
+![Open folder in the fan view](docs/images/folder.png)
 
-Läuft die App schon, erscheint ihr Symbol kurz in der Leiste und ihr Menü klappt auf. Danach verschwindet es wieder. Läuft sie nicht, ist ihr Symbol blass und ein Klick startet sie.
+If the app is running, its icon appears briefly in the menu bar and its menu opens. Then the icon disappears again. If the app is not running, its icon is dimmed and a click launches it.
 
-Das Aufklappen braucht die Freigabe „Bedienungshilfen“. Ohne sie öffnet ein Klick die App ganz normal. Bei reinen Menüleisten-Apps siehst du dann oft nichts.
+Opening the menu needs the Accessibility permission. Without it, a click simply opens the app. With apps that live only in the menu bar, you often won't see anything happen.
 
-### Ansichten
+### Views
 
-![Die Ansichten Fächer, Gitter und Liste nebeneinander](docs/images/ansichten.png)
+![The fan, grid and list views side by side](docs/images/views.png)
 
-**Automatisch** zeigt bis fünf Apps den Fächer und ab sechs das Gitter.
+**Automatisch** (automatic) uses the fan for up to five apps and the grid for six or more.
 
-### Einstellungen
+### Options menu
 
-![Menü nach einem Rechtsklick auf den Ordner](docs/images/menue.png)
+![Menu after right-clicking the folder](docs/images/options-menu.png)
 
-- **Ordner** zeigt in der Menüleiste ein Ordner-Symbol, **Stapel** die Symbole der ersten drei ausgeblendeten Apps.
-- **Apps auswählen …** öffnet die Auswahl mit den Schiebern.
-- **Symbole ausklappen** zeigt vorübergehend wieder alles in der Leiste.
+- **Anzeigen als** (show as): **Ordner** puts a folder icon in the menu bar, **Stapel** (stack) shows the icons of the first three hidden apps.
+- **Inhalt anzeigen als** (show contents as): **Fächer** (fan), **Gitter** (grid), **Liste** (list) or **Automatisch** (automatic).
+- **Apps auswählen …** (choose apps) opens the selection with the switches.
+- **Symbole ausklappen** (expand icons) temporarily shows everything in the menu bar again.
 
-### Apps auswählen
+### Choosing apps
 
-![Auswahl mit den Ordnern Ausgeblendet und Sichtbar und einem Schieber pro App](docs/images/auswahl.png)
+![App selection with a folder for hidden apps, a folder for visible apps, and a switch for each app](docs/images/app-selection.png)
 
-Schieber an heißt sichtbar, Schieber aus heißt ausgeblendet. Die App wandert dabei in den anderen Ordner. Ein oranges Ausrufezeichen bedeutet, dass die App nicht aus `/Applications` läuft. macOS blendet sie dann eingeklappt immer aus.
+The blue folder **Ausgeblendet** holds the hidden apps, the grey folder **Sichtbar** the visible ones. Switch on means visible, switch off means hidden, and the app moves to the other folder when you flip it. An orange exclamation mark means the app is not running from `/Applications`. macOS then always hides it while the bar is collapsed.
 
-## Rechte
+Tick **Bei Anmeldung starten** to launch Klappbar at login.
 
-Klappbar kommt ohne Bildschirmaufnahme und Netzwerkzugriff aus. Die einzige Freigabe ist freiwillig:
+## Permissions
 
-| Funktion | Ohne Freigabe | Mit „Bedienungshilfen“ |
+Klappbar needs no screen recording and no network access. Its only permission is optional:
+
+| Feature | Without permission | With Accessibility |
 | --- | --- | --- |
-| Ausblenden, Schieber, Apps starten | ja | ja |
-| Menü einer laufenden App aufklappen | nein | ja |
-| Ausblenden durch ⌘-Ziehen | nein | ja |
-| Liste in der Auswahl | alle laufenden Apps | nur Apps mit Symbol in der Leiste |
-| Klick auf die Uhr, solange eingeklappt ist | klappt erst die Leiste aus, der zweite Klick öffnet die Mitteilungszentrale | öffnet die Mitteilungszentrale |
+| Hiding, switches, launching apps | yes | yes |
+| Opening the menu of a running app | no | yes |
+| Hiding by ⌘-dragging | no | yes |
+| Apps listed in the selection | all running apps | only apps with a menu bar icon |
+| Clicking the clock while collapsed | first click expands the bar, second click opens Notification Center | opens Notification Center |
 
-Du erteilst sie in der Auswahl über **⌘-Ziehen erlauben …**. Nach jedem neuen Kompilieren musst du sie eventuell erneut erteilen.
+To grant it, click **⌘-Ziehen erlauben …** (allow ⌘-dragging) in the app selection. You may have to grant it again each time you compile the app.
 
-## Bekannte Grenzen
+## Known limitations
 
-- Das Ausblenden nutzt eine private Schnittstelle von Apple. Jedes macOS-Update kann sie ändern.
-- Symbole von macOS selbst, etwa WLAN oder Uhr, lassen sich nicht einzeln ausblenden.
-- Solange Symbole ausgeblendet sind, versteckt macOS auch einige eigene, darunter Fokus und „Jetzt läuft“ ([Details bei Hidden Bar](https://github.com/consolelabs/hidden/blob/develop/docs/macos27-known-limits.md)).
+- Hiding relies on a private Apple interface. Any macOS update can change it.
+- Icons that belong to macOS, such as Wi-Fi or the clock, cannot be hidden individually.
+- While icons are hidden, macOS also hides some of its own, including Focus and Now Playing ([details at Hidden Bar](https://github.com/consolelabs/hidden/blob/develop/docs/macos27-known-limits.md)).
 
-## Deinstallieren
+## Uninstall
 
-Wähle in der Auswahl **Beenden** und lege `Klappbar.app` aus „Programme“ in den Papierkorb. Beim Beenden erscheinen alle Symbole wieder.
+Click **Beenden** (quit) in the app selection, then move `Klappbar.app` from Applications to the Trash. All icons reappear when Klappbar quits.
 
-## Herkunft und Lizenz
+## Credits and license
 
-Die Idee und die Anbindung an die Sichtbarkeitsfunktion von macOS (`Sources/HBNativeVisibilityShim.h` und `.m`) stammen von [Hidden Bar](https://github.com/consolelabs/hidden). Dieser Teil steht unter der MIT-Lizenz, siehe [LICENSE-HiddenBar.txt](LICENSE-HiddenBar.txt).
+The idea and the connection to macOS's visibility feature (`Sources/HBNativeVisibilityShim.h` and `.m`) come from [Hidden Bar](https://github.com/consolelabs/hidden). That part is under the MIT license, see [LICENSE-HiddenBar.txt](LICENSE-HiddenBar.txt).
