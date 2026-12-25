@@ -25,6 +25,8 @@ jobs:
           mkdir -p shots
           ditto -x -k dist/Klappbar.zip /Applications
           codesign --verify --strict --verbose /Applications/Klappbar.app
+          # The hardened runtime must stay on, see build.sh.
+          codesign -dv /Applications/Klappbar.app 2>&1 | grep 'flags=.*runtime'
           lipo -archs /Applications/Klappbar.app/Contents/MacOS/Klappbar
           open /Applications/Klappbar.app
           sleep 8
