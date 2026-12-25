@@ -1,9 +1,8 @@
 Klappbar tidies up your Mac's menu bar: icons you rarely need move into a small folder in the bar.
 
-**New in 1.4.0:**
+**New in 1.5.0:**
 
-- **About Klappbar** in the options menu (right-click the folder) shows the version, the license and a link to the source code.
-- Klappbar is now signed with Apple's hardened runtime, which keeps other programs from loading code into it and using its Accessibility permission.
+- **Quit Klappbar** is now right where you need it: below the apps when you click the folder, and in the options menu when you right-click it.
 
 **Requires macOS 27.** Apple blocks hiding menu bar icons in the macOS 27.4 beta, so Klappbar is not expected to work there.
 

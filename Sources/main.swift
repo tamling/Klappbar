@@ -105,11 +105,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let size = NSSize(width: layout.size.width + 2 * margin, height: height + 2 * margin)
         let x = min(max(window.frame.midX - layout.anchorX, screen.frame.minX), screen.frame.maxX - size.width)
 
-        panel.contentView = NSHostingView(rootView: FolderContentView(rows: rows, layout: layout, height: height) {
+        panel.contentView = NSHostingView(rootView: FolderContentView(rows: rows, layout: layout, height: height, open: {
             [weak self] bundle in
             self?.closeFolder()
             self?.model.open(bundle)
-        })
+        }, quit: { [weak self] in self?.model.quit() }))
         panel.setFrame(NSRect(x: x, y: top - size.height, width: size.width, height: size.height), display: true)
         panel.makeKeyAndOrderFront(nil)
         watchClicksOutside()
@@ -155,6 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         menu.addItem(NSMenuItem.separator())
         add("About Klappbar", #selector(showAbout), to: menu)
+        add("Quit Klappbar", #selector(quit), to: menu)
         // Only attach it for this click, otherwise a left click would open the menu too.
         item.menu = menu
         item.button?.performClick(nil)
@@ -185,6 +186,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Only once the menu is fully closed, otherwise the window closes again right away.
         DispatchQueue.main.async { [weak self] in self?.showSelection() }
     }
+
+    @objc private func quit() { model.quit() }
 
     @objc private func showAbout() {
         // As with the selection: only once the menu is fully closed.

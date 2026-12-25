@@ -47,6 +47,7 @@ The script compiles the app, puts it in `/Applications`, replaces any older vers
 | --- | --- |
 | Click the folder | shows the hidden apps |
 | Click an app in the folder | opens the app's menu, or launches the app |
+| Click **Quit Klappbar** below the apps | quits Klappbar and brings all icons back |
 | Right-click or ⌃-click the folder | opens the options menu |
 | Hold ⌘ and drag an icon | left of the folder it gets hidden, right of it stays visible |
 
@@ -77,6 +78,7 @@ Opening the menu needs the Accessibility permission. Without it, a click simply 
 - **Choose Apps…** opens the selection with the switches.
 - **Expand Icons** temporarily shows everything in the menu bar again, **Collapse Icons** tidies it up.
 - **About Klappbar** shows the version, the license and a link to the source code.
+- **Quit Klappbar** quits the app and brings all icons back.
 
 ![About window with icon, version, license and links](docs/images/about.png)
 
@@ -118,7 +120,7 @@ Klappbar does not update itself. Each new version appears under [Releases](https
 
 ## Uninstall
 
-Click **Quit** in the app selection, then move `Klappbar.app` from Applications to the Trash. All icons reappear when Klappbar quits.
+Click the folder and choose **Quit Klappbar**, then move `Klappbar.app` from Applications to the Trash. All icons reappear when Klappbar quits.
 
 ## Credits and license
 
