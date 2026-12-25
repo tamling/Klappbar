@@ -164,6 +164,17 @@ enum MenuBarReader {
     }
 }
 
+/// macOS 27 sometimes leaves one desktop without any app icons, for example after an external display
+/// was unplugged. Its menu bar process then has to start over; Klappbar cannot detect this reliably.
+enum MenuBarRepair {
+    /// macOS starts the process again by itself within a few seconds. Hidden icons stay hidden.
+    static func restart() {
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: Logic.menuBarAgent) {
+            kill(app.processIdentifier, SIGTERM)
+        }
+    }
+}
+
 /// Watches mouse clicks in the menu bar (mouse only, no keyboard; needs no permission).
 final class MenuBarMouse {
     var onCommandDragEnd: (() -> Void)?

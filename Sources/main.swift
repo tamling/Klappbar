@@ -156,6 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if model.hasHiddenApps {
             add(model.folded ? "Expand Icons" : "Collapse Icons", #selector(toggleFold), to: menu)
         }
+        add("Repair Menu Bar", #selector(repairMenuBar), to: menu)
         menu.addItem(NSMenuItem.separator())
         add("About Klappbar", #selector(showAbout), to: menu)
         add("Check for Updates…", #selector(checkForUpdates), to: menu)
@@ -189,6 +190,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     @objc private func chooseApps() {
         // Only once the menu is fully closed, otherwise the window closes again right away.
         DispatchQueue.main.async { [weak self] in self?.showSelection() }
+    }
+
+    @objc private func repairMenuBar() {
+        // Only once the menu is fully closed, because the process that shows the menu bar goes away.
+        DispatchQueue.main.async { MenuBarRepair.restart() }
     }
 
     @objc private func quit() { model.quit() }

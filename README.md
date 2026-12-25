@@ -78,6 +78,7 @@ Opening the menu needs the Accessibility permission. Without it, a click simply 
 - **Choose Apps…** opens the selection with the switches.
 - **Expand Icons** temporarily shows everything in the menu bar again, **Collapse Icons** tidies it up.
 - **About Klappbar** shows the version, the license and a link to the source code.
+- **Repair Menu Bar** restarts macOS's own menu bar if icons are missing.
 - **Check for Updates…** asks GitHub whether there is a newer version.
 - **Quit Klappbar** quits the app and brings all icons back.
 
@@ -116,6 +117,7 @@ macOS asks for it on first launch, with a dialog that speaks of controlling your
 - Hiding relies on a private Apple interface. Any macOS update can change it.
 - Time Machine and VPN can only be hidden together.
 - While icons are hidden, macOS also hides some of its own that you cannot switch, including Focus and Now Playing ([details at Hidden Bar](https://github.com/consolelabs/hidden/blob/develop/docs/macos27-known-limits.md)).
+- macOS can leave one desktop without any app icons, Klappbar's included, for example after you unplug an external display. Switch to a desktop where Klappbar is visible, right-click it and choose **Repair Menu Bar**. The menu bar disappears for a few seconds and then comes back complete; the order of the icons may change slightly.
 
 ## Updates
 
