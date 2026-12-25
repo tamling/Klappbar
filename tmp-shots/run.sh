@@ -1,0 +1,49 @@
+#!/bin/bash
+# Temporary: reproduces unplugging an external display with several desktops.
+cd "$(dirname "$0")"; mkdir -p out
+B=com.example.klappbar
+swiftc sample.swift -o sample; swiftc ui.swift -o ui; swiftc spaces.swift -o spaces || exit 1
+clang -fobjc-arc -undefined dynamic_lookup vdisplay.m -framework Cocoa -o vdisplay || exit 1
+for n in Archive Chat Clips Jukebox Stopwatch Sunny Safe; do
+  A=/Applications/$n.app; mkdir -p $A/Contents/MacOS $A/Contents/Resources
+  cp sample $A/Contents/MacOS/$n; cp icons/$n.icns $A/Contents/Resources/icon.icns; cp icons/$n-bar.png $A/Contents/Resources/bar.png
+  P=$A/Contents/Info.plist; plutil -create xml1 $P
+  for kv in CFBundleIdentifier=$B.$n CFBundleExecutable=$n CFBundleName=$n CFBundlePackageType=APPL CFBundleIconFile=icon; do plutil -insert ${kv%%=*} -string ${kv#*=} $P; done
+  codesign --force --sign - $A
+done
+N=0
+bar() { # screenshots of the menu bar of every screen
+  N=$((N+1)); echo "== $N $1"; ./spaces list; ./spaces items
+  ./spaces list | sed -n 's/.*screen .*(\([-0-9.]*\), \([-0-9.]*\), \([-0-9.]*\), \([-0-9.]*\))/\1 \2 \3 \4/p' > screens
+  H=$(head -1 screens | awk '{print int($4)}'); i=0
+  while read x y w h; do
+    i=$((i+1)); screencapture -x -R$(awk "BEGIN{print int($x+$w-620)\",\"int($H-$y-$h)}"),620,34 out/$(printf %02d $N)-$i.png </dev/null
+  done < screens
+}
+right() { osascript -e 'tell application "System Events" to key code 124 using control down'; sleep 2; }
+left() { osascript -e 'tell application "System Events" to key code 123 using control down'; sleep 2; }
+walk() { for k in 1 2 3 4; do bar "$1, desktop $k from the left"; right; done; for k in 1 2 3 4; do left; done; }
+addspace() { open -a "Mission Control"; sleep 3; ./spaces add; sleep 1; ./ui key 53 1; sleep 2; }
+defaults read com.apple.spaces spans-displays
+defaults delete no.timoamling.klappbar
+defaults write no.timoamling.klappbar hidden -array $B.Archive $B.Chat $B.Clips
+defaults write no.timoamling.klappbar display stack
+for n in Archive Chat Clips Sunny Stopwatch Jukebox; do open /Applications/$n.app; sleep 1; done
+/Applications/Klappbar.app/Contents/MacOS/Klappbar & sleep 6
+pkill -f universalAccessAuthWarn
+bar "one display, collapsed"
+./vdisplay & sleep 5
+addspace
+bar "external plugged in"
+./ui move 300 300; sleep 1; walk "both displays, mouse on main"
+pkill -x vdisplay; sleep 6
+walk "unplugged"
+walk "unplugged, second round"
+open /Applications/Safe.app; sleep 3
+walk "after a new app (list applied again)"
+pkill -x Klappbar; sleep 2
+walk "Klappbar quit"
+for f in out/*.png; do
+  n=$(basename $f .png); base64 -i $f | tr -d '\n' | fold -w 8000 | sed "s/^/IMG:$n:/"; echo
+done
+true
