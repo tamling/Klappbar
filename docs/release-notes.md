@@ -1,5 +1,7 @@
 Klappbar tidies up your Mac's menu bar: icons you rarely need move into a small folder in the bar.
 
+**New in 1.2.1:** Klappbar now has its own app icon.
+
 **Requires macOS 27.** Apple blocks hiding menu bar icons in the macOS 27.4 beta, so Klappbar is not expected to work there.
 
 ## Install

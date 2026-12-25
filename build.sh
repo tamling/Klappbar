@@ -8,8 +8,9 @@ trap 'rm -rf "$OUT"' EXIT
 APP="$OUT/Klappbar.app"
 DEST="/Applications/Klappbar.app"
 TARGET="$(uname -m)-apple-macos14.0"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
+cp Resources/Klappbar.icns "$APP/Contents/Resources/Klappbar.icns"
 
 echo "Kompiliere ..."
 xcrun --sdk macosx clang -c -O2 -fobjc-arc -target "$TARGET" -DHIDDENBAR_NATIVE_VISIBILITY=1 \
