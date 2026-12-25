@@ -7,6 +7,7 @@ img.size = NSSize(width: 18, height: 18)
 img.isTemplate = true
 i.button?.image = img
 let m = NSMenu()
+m.autoenablesItems = false
 for t in ["New Item", "Open Library", "Settings …"] { m.addItem(withTitle: t, action: nil, keyEquivalent: "") }
 i.menu = m
 a.run()

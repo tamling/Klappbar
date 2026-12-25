@@ -10,6 +10,7 @@ func mouse(_ t: CGEventType, _ x: Double, _ y: Double, _ b: CGMouseButton = .lef
 }
 func attr(_ e: AXUIElement, _ k: String) -> CFTypeRef? { var v: CFTypeRef?; return AXUIElementCopyAttributeValue(e, k as CFString, &v) == .success ? v : nil }
 switch a[1] {
+case "wall": for s in NSScreen.screens { try! NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: a[2]), for: s, options: [:]) }
 case "trust": print("trusted", AXIsProcessTrusted())
 case "screen": for s in NSScreen.screens { print("screen", s.frame, s.visibleFrame, s.backingScaleFactor) }
 case "hidpi":
