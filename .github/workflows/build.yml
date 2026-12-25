@@ -4,7 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["v*"]
 
 permissions:
   contents: read
@@ -49,8 +48,8 @@ jobs:
             shots
 
   release:
-    # Ein Tag wie v1.2 veröffentlicht die geprüfte Zip als Release.
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Eine neue Versionsnummer in Info.plist auf main veröffentlicht die geprüfte Zip als Release.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: xcode-27
     timeout-minutes: 10
@@ -66,15 +65,9 @@ jobs:
       - name: Veröffentlichen
         run: |
           version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME passt nicht zur Version $version in Info.plist" >&2
-            exit 1
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Klappbar $version ist schon veröffentlicht."
+            exit 0
           fi
-          # Wurde das Release auf der Website angelegt, fehlen ihm nur noch Zip und Text.
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/Klappbar.zip --clobber
-            gh release edit "$GITHUB_REF_NAME" --title "Klappbar $version" --notes-file docs/release-notes.md
-          else
-            gh release create "$GITHUB_REF_NAME" dist/Klappbar.zip --verify-tag \
-              --title "Klappbar $version" --notes-file docs/release-notes.md
-          fi
+          gh release create "v$version" dist/Klappbar.zip --target "$GITHUB_SHA" \
+            --title "Klappbar $version" --notes-file docs/release-notes.md
