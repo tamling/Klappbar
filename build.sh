@@ -21,7 +21,9 @@ xcrun --sdk macosx swiftc -O -swift-version 5 -module-name Klappbar -target "$TA
 # Every copy of the app that is passed on must contain both license texts.
 mkdir -p "$APP/Contents/Resources"
 cp LICENSE LICENSE-HiddenBar.txt "$APP/Contents/Resources/"
-codesign --force --sign - "$APP"
+# The hardened runtime keeps other programs from loading code into Klappbar and thereby
+# using its Accessibility permission.
+codesign --force --options runtime --sign - "$APP"
 
 if [ "${1:-}" = "--zip" ]; then
   mkdir -p dist
