@@ -3,7 +3,7 @@ name: Build
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-5c7vg1]
 
 permissions:
   contents: read
@@ -41,6 +41,8 @@ jobs:
           screencapture -x shots/2-collapsed.png || true
           pgrep -x Klappbar
           pkill -x Klappbar
+      - name: Repair test (temporary)
+        run: bash tmp-shots/run.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
