@@ -1,3 +1,5 @@
+<img src="docs/images/app-icon.png" alt="Klappbar app icon" width="128">
+
 # Klappbar
 
 Klappbar tidies up your Mac's menu bar. Icons you rarely need move into a small folder in the bar. Click the folder to see them, much like a folder in the Dock.
