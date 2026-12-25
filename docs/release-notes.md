@@ -1,11 +1,9 @@
 Klappbar tidies up your Mac's menu bar: icons you rarely need move into a small folder in the bar.
 
-**New in 1.3.0:**
+**New in 1.4.0:**
 
-- The app selection lists only apps that have a menu bar icon. This needs the Accessibility permission, which Klappbar now asks for on launch. Without it, the list is a guess.
-- macOS's own icons can be hidden too: battery, Bluetooth, clock, display, keyboard brightness, sound, Wi-Fi / LAN, screen mirroring, Control Center, Spotlight, input menu, and Time Machine together with VPN.
-- A traffic light in the app selection shows whether the permission and requirements are in place.
-- The interface is now in English.
+- **About Klappbar** in the options menu (right-click the folder) shows the version, the license and a link to the source code.
+- Klappbar is now signed with Apple's hardened runtime, which keeps other programs from loading code into it and using its Accessibility permission.
 
 **Requires macOS 27.** Apple blocks hiding menu bar icons in the macOS 27.4 beta, so Klappbar is not expected to work there.
 

@@ -153,6 +153,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if model.hasHiddenApps {
             add(model.folded ? "Expand Icons" : "Collapse Icons", #selector(toggleFold), to: menu)
         }
+        menu.addItem(NSMenuItem.separator())
+        add("About Klappbar", #selector(showAbout), to: menu)
         // Only attach it for this click, otherwise a left click would open the menu too.
         item.menu = menu
         item.button?.performClick(nil)
@@ -183,6 +185,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Only once the menu is fully closed, otherwise the window closes again right away.
         DispatchQueue.main.async { [weak self] in self?.showSelection() }
     }
+
+    @objc private func showAbout() {
+        // As with the selection: only once the menu is fully closed.
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
+            // macOS adds the icon, name, version and copyright from Info.plist itself.
+            NSApp.orderFrontStandardAboutPanel(options: [.credits: Self.credits])
+        }
+    }
+
+    private static let credits: NSAttributedString = {
+        let centered = NSMutableParagraphStyle()
+        centered.alignment = .center
+        let base: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor, .paragraphStyle: centered,
+        ]
+        let text = NSMutableAttributedString()
+        func append(_ string: String, link: String? = nil) {
+            var attributes = base
+            if let link = link { attributes[.link] = URL(string: link) }
+            text.append(NSAttributedString(string: string, attributes: attributes))
+        }
+        append("Free software under the ")
+        append("GPL-3.0", link: "https://github.com/tamling/Klappbar/blob/main/LICENSE")
+        append(".\nComes without any warranty.\nContains code from ")
+        append("Hidden Bar", link: "https://github.com/consolelabs/hidden")
+        append(" (")
+        append("MIT", link: "https://github.com/tamling/Klappbar/blob/main/LICENSE-HiddenBar.txt")
+        append(").\n")
+        append("Source code on GitHub", link: "https://github.com/tamling/Klappbar")
+        return text
+    }()
 
     private func showSelection() {
         guard let button = item.button else { return }
