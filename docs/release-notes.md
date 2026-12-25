@@ -1,10 +1,10 @@
 Klappbar tidies up your Mac's menu bar: icons you rarely need move into a small folder in the bar.
 
-**New in 1.5.1:**
+**New in 1.6.0:**
 
-- The blue **Hidden** folder in the app selection is easier to read: a lighter blue with dark text, switches you can see when they are off, and grey icons for apps that are not running.
+- **Check for Updates…** in the options menu (right-click the folder) tells you whether there is a newer version and opens its download page. Klappbar contacts GitHub only when you choose it, never on its own.
 
-New in 1.5.0: **Quit Klappbar** is right where you need it, below the apps when you click the folder and in the options menu when you right-click it.
+New in 1.5.1: the blue **Hidden** folder in the app selection is easier to read.
 
 **Requires macOS 27.** Apple blocks hiding menu bar icons in the macOS 27.4 beta, so Klappbar is not expected to work there.
 

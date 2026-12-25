@@ -4,6 +4,7 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = Model()
+    private let updates = UpdateChecker()
     private let popover = NSPopover()
     private let panel = FolderPanel.make()
     private var item: NSStatusItem!
@@ -155,6 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         menu.addItem(NSMenuItem.separator())
         add("About Klappbar", #selector(showAbout), to: menu)
+        add("Check for Updates…", #selector(checkForUpdates), to: menu)
         add("Quit Klappbar", #selector(quit), to: menu)
         // Only attach it for this click, otherwise a left click would open the menu too.
         item.menu = menu
@@ -188,6 +190,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func quit() { model.quit() }
+
+    @objc private func checkForUpdates() { updates.check() }
 
     @objc private func showAbout() {
         // As with the selection: only once the menu is fully closed.

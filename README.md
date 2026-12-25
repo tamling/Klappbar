@@ -78,6 +78,7 @@ Opening the menu needs the Accessibility permission. Without it, a click simply 
 - **Choose Apps…** opens the selection with the switches.
 - **Expand Icons** temporarily shows everything in the menu bar again, **Collapse Icons** tidies it up.
 - **About Klappbar** shows the version, the license and a link to the source code.
+- **Check for Updates…** asks GitHub whether there is a newer version.
 - **Quit Klappbar** quits the app and brings all icons back.
 
 ![About window with icon, version, license and links](docs/images/about.png)
@@ -96,7 +97,7 @@ Tick **Open at Login** to launch Klappbar at login.
 
 ## Permissions
 
-Klappbar needs no screen recording and no network access. Its only permission, Accessibility, is optional but recommended:
+Klappbar needs no screen recording. It goes online only when you choose **Check for Updates…**, and then contacts only GitHub. Its only permission, Accessibility, is optional but recommended:
 
 | Feature | Without permission | With Accessibility |
 | --- | --- | --- |
@@ -116,7 +117,13 @@ macOS asks for it on first launch, with a dialog that speaks of controlling your
 
 ## Updates
 
-Klappbar does not update itself. Each new version appears under [Releases](https://github.com/tamling/Klappbar/releases). Quit Klappbar, replace `Klappbar.app` in the **Applications** folder and open it again. Your selection is kept. macOS may ask you to allow the new version under **Privacy & Security** once more.
+Right-click the folder and choose **Check for Updates…**. If there is a newer version, **Open Download Page** takes you to it.
+
+![Message that a newer version is available, with buttons to open the download page or decide later](docs/images/update.png)
+
+Klappbar never checks on its own and does not download or install anything itself. The check asks GitHub for the number of the latest [release](https://github.com/tamling/Klappbar/releases). As with any website, GitHub sees your IP address.
+
+To update, download the new version. Quit Klappbar, replace `Klappbar.app` in the **Applications** folder and open it again. Your selection is kept. macOS may ask you to allow the new version under **Privacy & Security** once more.
 
 ## Uninstall
 
