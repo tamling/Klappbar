@@ -76,6 +76,7 @@ Opening the menu needs the Accessibility permission. Without it, a click simply 
 - **View content as**: **Fan**, **Grid**, **List** or **Automatic**.
 - **Choose Apps…** opens the selection with the switches.
 - **Expand Icons** temporarily shows everything in the menu bar again, **Collapse Icons** tidies it up.
+- **About Klappbar** shows the version, the license and a link to the source code.
 
 ### Choosing apps
 
