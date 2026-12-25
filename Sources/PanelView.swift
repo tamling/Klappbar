@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Ordnerform wie im Finder: abgerundete Fläche mit Reiter oben links.
+/// Folder shape as in Finder: rounded area with a tab at the top left.
 struct FolderShape: Shape {
     var tabWidth: CGFloat = 132
     var tabHeight: CGFloat = 28

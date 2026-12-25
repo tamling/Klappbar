@@ -20,7 +20,7 @@ final class Model: ObservableObject {
     @Published private(set) var message: String?
     @Published private(set) var startsAtLogin = SMAppService.mainApp.status == .enabled
 
-    /// Mitte des Pfeils und Bildschirmbreite; liefert der AppDelegate.
+    /// Center of the folder icon and screen width; provided by the AppDelegate.
     var arrow: () -> (x: Double, screen: ClosedRange<Double>)? = { nil }
 
     private let own = Bundle.main.bundleIdentifier ?? "no.timoamling.klappbar"
@@ -28,11 +28,11 @@ final class Model: ObservableObject {
     private let restriction = Restriction()
     private let mouse = MenuBarMouse()
     private var hidden: Set<String>
-    /// Apps, bei denen schon einmal ein Symbol gelesen wurde (nur mit Bedienungshilfen).
+    /// Apps for which an icon has been read before (only with Accessibility).
     private var known: Set<String>
     private var sides: [String: Side] = [:]
     private var lastAllowed: [String] = []
-    /// App, deren Symbol gerade kurz erscheint, damit ihr Menü aufklappen kann.
+    /// App whose icon is briefly shown so that its menu can open.
     private var revealed: String?
     private var revealToken = 0
     private var runningObserver: NSKeyValueObservation?
@@ -55,7 +55,7 @@ final class Model: ObservableObject {
 
     var hasHiddenApps: Bool { !hidden.isEmpty }
 
-    // MARK: Ein- und Ausklappen
+    // MARK: Collapsing and expanding
 
     func setFolded(_ fold: Bool, completion: @escaping () -> Void = {}) {
         guard fold, !hidden.isEmpty else {
@@ -87,7 +87,7 @@ final class Model: ObservableObject {
     func setVisible(_ visible: Bool, _ bundle: String) {
         if visible { hidden.remove(bundle) } else { hidden.insert(bundle) }
         saveHidden()
-        // Sofort anwenden, damit der Schalter direkt sichtbar wirkt.
+        // Apply right away, so that the switch has a visible effect immediately.
         if folded || !visible { setFolded(true) }
     }
 
@@ -105,9 +105,9 @@ final class Model: ObservableObject {
         startsAtLogin = SMAppService.mainApp.status == .enabled
     }
 
-    // MARK: App aus dem Ordner öffnen
+    // MARK: Opening an app from the folder
 
-    /// Läuft die App und ist die Freigabe da, klappt ihr eigenes Menü auf. Sonst wird sie geöffnet.
+    /// If the app is running and the permission is granted, its own menu opens. Otherwise the app is opened.
     func open(_ bundle: String) {
         guard runningBundles().contains(bundle), MenuBarReader.isTrusted else { return launch(bundle) }
         revealToken += 1
@@ -132,7 +132,7 @@ final class Model: ObservableObject {
             case .pressed:
                 self.watchMenu(of: bundle, token: token, started: Date(), menuSeen: false)
             case .noItem where attempts > 1:
-                // macOS baut die Leiste nach der Freigabe erst neu auf.
+                // macOS first has to rebuild the bar after the restriction is lifted.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     self.pressIcon(bundle, token: token, attempts: attempts - 1)
                 }
@@ -143,7 +143,7 @@ final class Model: ObservableObject {
         }
     }
 
-    /// Wartet, bis das Menü (oder das Fenster der App) zu ist, und blendet das Symbol dann wieder aus.
+    /// Waits until the menu (or the app's window) is closed, then hides the icon again.
     private func watchMenu(of bundle: String, token: Int, started: Date, menuSeen: Bool) {
         guard token == revealToken, revealed == bundle else { return }
         let isOpen = MenuBarReader.hasOpenMenu(bundle: bundle)
@@ -163,7 +163,7 @@ final class Model: ObservableObject {
         if folded { setFolded(true) }
     }
 
-    // MARK: Liste
+    // MARK: List
 
     func refresh() {
         trusted = MenuBarReader.isTrusted
@@ -216,7 +216,7 @@ final class Model: ObservableObject {
 
     private func runningAppsChanged() {
         rebuildRows()
-        // Neue Apps bleiben sichtbar: Die gehaltene Liste muss sie dafür kennen.
+        // New apps stay visible: for that, the held list has to include them.
         guard folded, currentAllowList() != lastAllowed else { return }
         setFolded(true)
     }
@@ -231,7 +231,7 @@ final class Model: ObservableObject {
         for app in NSWorkspace.shared.runningApplications {
             guard let bundle = app.bundleIdentifier, rows[bundle] == nil, Logic.isManageable(bundle, own: own),
                   let url = app.bundleURL, url.pathExtension == "app" else { continue }
-            // Mit Bedienungshilfen nur Apps mit echtem Symbol, sonst alle laufenden Apps.
+            // With Accessibility only apps that really have an icon, otherwise all running apps.
             guard hidden.contains(bundle)
                     || (trusted ? known.contains(bundle) : app.activationPolicy != .prohibited) else { continue }
             let path = url.resolvingSymlinksInPath().path
@@ -251,7 +251,7 @@ final class Model: ObservableObject {
         visibleRows = sorted.filter { !hidden.contains($0.id) }
     }
 
-    // MARK: Maus
+    // MARK: Mouse
 
     private func commandDragEnded() {
         guard MenuBarReader.isTrusted else { return }
@@ -268,8 +268,8 @@ final class Model: ObservableObject {
         }
     }
 
-    /// Solange Symbole ausgeblendet sind, ignoriert macOS Klicks auf die Uhr.
-    /// Darum kurz aufheben und den Klick wiederholen (oder, ohne Freigabe, nur ausklappen).
+    /// While icons are hidden, macOS ignores clicks on the clock.
+    /// So lift the restriction briefly and repeat the click (or, without permission, only expand).
     private func menuBarClicked(at point: CGPoint) {
         guard folded, Date() > ignoreClicksUntil else { return }
         guard MenuBarReader.isTrusted else {
@@ -280,7 +280,7 @@ final class Model: ObservableObject {
         }
         guard MenuBarReader.clockFrames().contains(where: { point.x >= $0.minX - 6 && point.x <= $0.maxX + 24 })
         else { return }
-        // Offene Mitteilungszentrale: Der Klick schließt sie bereits selbst.
+        // Notification Center is open: the click already closes it.
         if openedClock, notificationCenterIsOpen() {
             openedClock = false
             return

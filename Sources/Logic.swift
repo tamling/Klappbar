@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reine Entscheidungslogik ohne AppKit, damit sie sich einzeln testen lässt.
+/// Pure decision logic without AppKit, so that it can be tested on its own.
 enum FolderDisplay: String, CaseIterable {
     case folder, stack
     var title: String { self == .folder ? "Folder" : "Stack" }
@@ -21,19 +21,19 @@ enum FolderContent: String, CaseIterable {
 enum Side: Equatable { case left, right }
 
 enum Logic {
-    /// macOS' eigene Elemente (Uhr, WLAN, Kontrollzentrum) lassen sich nicht pro App ausblenden.
+    /// macOS's own items (clock, Wi-Fi, Control Center) cannot be hidden per app.
     static func isManageable(_ bundle: String, own: String) -> Bool {
         bundle != own && !bundle.hasPrefix("com.apple.")
     }
 
-    /// Alle laufenden Apps außer den abgeschalteten. Klappbar selbst muss immer dabei sein,
-    /// sonst verschwindet der Pfeil.
+    /// All running apps except those switched off. Klappbar itself must always be included,
+    /// otherwise the folder icon disappears.
     static func allowList(running: Set<String>, hidden: Set<String>, own: String) -> [String] {
         running.subtracting(hidden).union([own]).sorted()
     }
 
-    /// Eine App gilt nur dann als "links vom Pfeil", wenn alle ihre Symbole links liegen.
-    /// Symbole auf anderen Bildschirmen zählen nicht.
+    /// An app only counts as "left of the folder" if all of its icons are on the left.
+    /// Icons on other screens do not count.
     static func sides(items: [(bundle: String, midX: Double)], arrowX: Double,
                       screen: ClosedRange<Double>) -> [String: Side] {
         var result: [String: Side] = [:]
@@ -47,8 +47,8 @@ enum Logic {
         return result
     }
 
-    /// Ändert nur Apps, deren Symbol beim Ziehen den Pfeil überquert hat.
-    /// So überschreibt ein Zug nie die Schalter der übrigen Apps.
+    /// Only changes apps whose icon crossed the folder while being dragged.
+    /// This way a drag never overrides the switches of the other apps.
     static func applyDrag(before: [String: Side], after: [String: Side], hidden: Set<String>) -> Set<String> {
         var hidden = hidden
         for (bundle, side) in after {
@@ -58,20 +58,20 @@ enum Logic {
         return hidden
     }
 
-    /// Ob das kurz gezeigte Symbol noch stehen bleibt: Solange das Menü offen ist, sonst höchstens
-    /// kurz bzw. bis zu 15 Sekunden, falls die App statt eines Menüs ein Fenster zeigt.
+    /// Whether the briefly shown icon stays: as long as the menu is open, otherwise only
+    /// briefly, or up to 15 seconds if the app shows a window instead of a menu.
     static func keepsRevealed(menuOpen: Bool, menuSeen: Bool, appActive: Bool, age: Double) -> Bool {
         if menuOpen { return age < 600 }
         if menuSeen { return false }
         return age < 2 || (appActive && age < 15)
     }
 
-    /// "Automatisch": Wenige Apps als Fächer, sonst als Gitter.
+    /// "Automatic": a fan for a few apps, otherwise a grid.
     static func resolve(_ content: FolderContent, count: Int) -> FolderContent {
         content == .automatic ? (count <= 5 ? .fan : .grid) : content
     }
 
-    /// macOS 27 behält beim Einklappen nur Apps sichtbar, die aus /Applications laufen.
+    /// While collapsed, macOS 27 only keeps apps visible that run from /Applications.
     static func staysVisible(path: String) -> Bool {
         ["/Applications/", "/System/", "/usr/", "/Library/Apple/"].contains { path.hasPrefix($0) }
     }
