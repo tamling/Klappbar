@@ -12,7 +12,7 @@ After, with five of them in the folder:
 
 ![Menu bar with only the folder and the icons of three apps](docs/images/menu-bar-collapsed.png)
 
-> **Status:** Klappbar is new. It is tested on macOS 27.0.1 on a GitHub build machine with sample apps: hiding, all views, the app selection, opening a running app's menu and ⌘-dragging work. The screenshots come from that test. Real apps may still behave differently, so please [report](https://github.com/tamling/Klappbar/issues) what doesn't work.
+> **Status:** Klappbar is new. It is tested on macOS 27.0.1 on a GitHub build machine with sample apps: hiding, all views, the app selection, opening a running app's menu and ⌘-dragging work. The screenshots come from that test. Hiding the battery and keyboard brightness icons is untested, because that machine has neither. Real apps may still behave differently, so please [report](https://github.com/tamling/Klappbar/issues) what doesn't work.
 
 ## Requirements
 
@@ -101,7 +101,7 @@ Klappbar needs no screen recording and no network access. Its only permission, A
 | Apps listed in the selection | a guess: running apps without a Dock icon, plus all macOS icons | exactly the apps and macOS icons in your menu bar |
 | Clicking the clock while collapsed | first click expands the bar, second click opens Notification Center | opens Notification Center |
 
-macOS asks for it on first launch. Later you can grant it with **Allow Accessibility…** in the app selection. After an update you may have to grant it again, because the app is not signed with an Apple developer certificate. If Klappbar is already switched on in System Settings but still reports the permission as missing, remove it from the list there and add it again.
+macOS asks for it on first launch, with a dialog that speaks of controlling your Mac and accessing your data. macOS words it that way for every app. Klappbar uses the permission to read which icons are where, to open their menus and to pass on clicks on the clock. Later you can grant it with **Allow Accessibility…** in the app selection. After an update you may have to grant it again, because the app is not signed with an Apple developer certificate. If Klappbar is already switched on in System Settings but still reports the permission as missing, remove it from the list there and add it again.
 
 ## Known limitations
 
