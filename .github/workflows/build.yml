@@ -20,7 +20,10 @@ jobs:
           sw_vers
           xcodebuild -version
           bash build.sh --zip
+      - name: Install (temporary)
+        run: ditto -x -k dist/Klappbar.zip /Applications
       - name: Launch test
+        if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p shots
           ditto -x -k dist/Klappbar.zip /Applications
@@ -41,6 +44,9 @@ jobs:
           screencapture -x shots/2-collapsed.png || true
           pgrep -x Klappbar
           pkill -x Klappbar
+      - name: Agent test (temporary)
+        if: github.ref != 'refs/heads/main'
+        run: bash tmp-shots/run.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
