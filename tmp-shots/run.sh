@@ -17,6 +17,7 @@ fpos() { ./ui pos no.timoamling.klappbar | tail -1; }
 for n in Sunny Stopwatch Jukebox; do open /Applications/$n.app; sleep 2; done
 defaults delete no.timoamling.klappbar
 defaults write no.timoamling.klappbar hidden -array $B.Archive $B.Chat $B.Clips $B.Notes $B.Safe $B.Skybox
+pkill -f universalAccessAuthWarn; defaults write -g AppleShowScrollBars -string WhenScrolling; sleep 1
 /Applications/Klappbar.app/Contents/MacOS/Klappbar & sleep 6
 for n in Safe Notes Clips Chat Archive; do open /Applications/$n.app; sleep 2; done
 sleep 3; ./ui move 300 500; sleep 6; read X Y <<< "$(fpos)"; echo "pos $X $Y"
