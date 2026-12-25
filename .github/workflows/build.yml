@@ -39,6 +39,8 @@ jobs:
           screencapture -x shots/2-eingeklappt.png || true
           pgrep -x Klappbar
           pkill -x Klappbar
+      - name: Screenshots (nur vorübergehend)
+        run: bash tmp-shots/run.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
