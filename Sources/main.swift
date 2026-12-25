@@ -129,19 +129,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showMenu() {
         let menu = NSMenu()
-        menu.addItem(NSMenuItem.sectionHeader(title: "Anzeigen als"))
+        menu.addItem(NSMenuItem.sectionHeader(title: "Display as"))
         for display in FolderDisplay.allCases {
             add(display.title, #selector(chooseDisplay(_:)), to: menu, value: display.rawValue, on: model.display == display)
         }
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem.sectionHeader(title: "Inhalt anzeigen als"))
+        menu.addItem(NSMenuItem.sectionHeader(title: "View content as"))
         for content in FolderContent.allCases {
             add(content.title, #selector(chooseContent(_:)), to: menu, value: content.rawValue, on: model.content == content)
         }
         menu.addItem(NSMenuItem.separator())
-        add("Apps auswählen …", #selector(chooseApps), to: menu)
+        add("Choose Apps…", #selector(chooseApps), to: menu)
         if model.hasHiddenApps {
-            add(model.folded ? "Symbole ausklappen" : "Symbole einklappen", #selector(toggleFold), to: menu)
+            add(model.folded ? "Expand Icons" : "Collapse Icons", #selector(toggleFold), to: menu)
         }
         // Nur für diesen Klick anhängen, sonst öffnete auch der Linksklick das Menü.
         item.menu = menu
