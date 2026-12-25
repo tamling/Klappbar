@@ -209,7 +209,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         append("Free software under the ")
         append("GPL-3.0", link: "https://github.com/tamling/Klappbar/blob/main/LICENSE")
-        append(", without any warranty.\nContains code from ")
+        append(".\nComes without any warranty.\nContains code from ")
         append("Hidden Bar", link: "https://github.com/consolelabs/hidden")
         append(" (")
         append("MIT", link: "https://github.com/tamling/Klappbar/blob/main/LICENSE-HiddenBar.txt")

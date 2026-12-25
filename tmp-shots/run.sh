@@ -23,8 +23,9 @@ sleep 2; ./ui apps; ./ui move 300 500; sleep 1
 read X Y <<< "$(fpos)"; read JX JY <<< "$(./ui pos $B.Jukebox | tail -1)"; echo "folder $X jukebox $JX"
 if [ "$X" -gt "$JX" ]; then ./ui cmddrag $X $Y $((JX-8)); sleep 4; fi
 ./ui move 300 500; sleep 8; echo "pos $(fpos)"; read X Y <<< "$(fpos)"
+pkill -f universalAccessAuthWarn; sleep 1
 ./ui right $X $Y; sleep 1; ./ui move 300 500; sleep 1; shot menu 350
-./ui key 125 9; ./ui key 36 1; sleep 3; shot about 600; screencapture -x out/full.png
+./ui key 125 9; ./ui key 36 1; sleep 3; pkill -f universalAccessAuthWarn; sleep 1; screencapture -x -R212,100,600,320 out/about.png; screencapture -x out/full.png
 pkill -x Klappbar
 sips -s format jpeg -Z 1000 out/full.png --out out/full.jpg; mv out/full.jpg out/full.png
 for f in out/*.png; do
