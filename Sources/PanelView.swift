@@ -32,12 +32,10 @@ struct FolderView: View {
     let title: String
     let rows: [AppRow]
     let visible: Bool
+    let color: FolderColor
     let setVisible: (Bool, String) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-
-    /// Dark text on a light blue folder: readable in light and dark mode alike.
-    private static let ink = Color(red: 0.03, green: 0.15, blue: 0.33)
 
     private let columns = [GridItem(.adaptive(minimum: 74, maximum: 90), spacing: 6)]
 
@@ -60,14 +58,14 @@ struct FolderView: View {
                 .padding(12)
             }
         }
-        .foregroundColor(visible ? .primary : Self.ink)
+        .foregroundColor(visible ? .primary : color.ink)
         .background(FolderShape().fill(fill))
     }
 
     private var fill: LinearGradient {
         let colors: [Color] = visible
             ? [Color.primary.opacity(0.11), Color.primary.opacity(0.06)]
-            : [Color(red: 0.62, green: 0.83, blue: 0.99), Color(red: 0.45, green: 0.73, blue: 0.96)]
+            : color.gradient
         return LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
     }
 
@@ -82,6 +80,7 @@ struct FolderView: View {
                 if row.running && row.note != nil {
                     Image(systemName: "exclamationmark.circle.fill")
                         .foregroundColor(.orange)
+                        .background(Circle().fill(Color.white).padding(2))
                 }
             }
             Text(row.name).font(.system(size: 11)).lineLimit(1)
@@ -89,9 +88,11 @@ struct FolderView: View {
                 .toggleStyle(.switch)
                 .labelsHidden()
                 .controlSize(.mini)
-                // The system's switch is see-through when off and would get lost on the blue.
-                .background(Capsule().fill(visible ? Color.clear : Self.ink.opacity(0.45)))
-                // The folder stays light in dark mode, so its switches must be the light ones too.
+                // The system's switch is see-through when off and would get lost on the folder's color.
+                .background(Capsule().fill(visible ? Color.clear : Color(red: 0.01, green: 0.1, blue: 0.25).opacity(0.5)))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(!visible && color.isDark ? 0.6 : 0))
+                    .allowsHitTesting(false))
+                // The folder has the same color in dark mode, so its switches must look the same too.
                 .environment(\.colorScheme, visible ? colorScheme : .light)
         }
         .frame(maxWidth: .infinity)
@@ -144,9 +145,10 @@ struct PanelView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     FolderView(title: "Hidden", rows: model.hiddenRows, visible: false,
-                               setVisible: model.setVisible)
+                               color: model.folderColor, setVisible: model.setVisible)
+                        .overlay(alignment: .topTrailing) { colorButtons }
                     FolderView(title: "Visible", rows: model.visibleRows, visible: true,
-                               setVisible: model.setVisible)
+                               color: model.folderColor, setVisible: model.setVisible)
                 }
                 .animation(.easeInOut(duration: 0.25), value: model.hiddenRows.map { $0.id })
             }
@@ -171,5 +173,19 @@ struct PanelView: View {
         }
         .padding(16)
         .frame(width: Self.size.width, height: Self.size.height)
+    }
+
+    /// Next to the folder's tab, where the folder itself leaves room.
+    private var colorButtons: some View {
+        HStack(spacing: 6) {
+            if model.folderColor != .standard {
+                Button("Reset") { model.resetFolderColor() }
+                    .help("Back to the standard color")
+            }
+            Button("Color…") { model.chooseFolderColor() }
+                .help("Choose the color of this folder")
+        }
+        .controlSize(.small)
+        .frame(height: 24, alignment: .top)
     }
 }
