@@ -8,8 +8,6 @@ Klappbar tidies up your Mac's menu bar. Icons you rarely need move into a small 
 
 > **Status:** Klappbar is new. It is tested on macOS 27.0.1 on a GitHub build machine with sample apps: hiding, all views, the app selection, opening a running app's menu and ⌘-dragging work. The images here are still mockups with made-up apps, real screenshots will follow. Real apps may still behave differently, so please [report](https://github.com/tamling/Klappbar/issues) what doesn't work.
 
-The app's interface is in German. This README gives the German labels with a translation.
-
 ## Requirements
 
 - macOS 27. The app is configured to launch on macOS 14 and later, but it cannot hide anything on versions before 27.
@@ -58,24 +56,24 @@ Opening the menu needs the Accessibility permission. Without it, a click simply 
 
 ![The fan, grid and list views side by side](docs/images/views.png)
 
-**Automatisch** (automatic) uses the fan for up to five apps and the grid for six or more.
+**Automatic** uses the fan for up to five apps and the grid for six or more.
 
 ### Options menu
 
 ![Menu after right-clicking the folder](docs/images/options-menu.png)
 
-- **Anzeigen als** (show as): **Ordner** puts a folder icon in the menu bar, **Stapel** (stack) shows the icons of the first three hidden apps.
-- **Inhalt anzeigen als** (show contents as): **Fächer** (fan), **Gitter** (grid), **Liste** (list) or **Automatisch** (automatic).
-- **Apps auswählen …** (choose apps) opens the selection with the switches.
-- **Symbole ausklappen** (expand icons) temporarily shows everything in the menu bar again.
+- **Display as**: **Folder** puts a folder icon in the menu bar, **Stack** shows the icons of the first three hidden apps.
+- **View content as**: **Fan**, **Grid**, **List** or **Automatic**.
+- **Choose Apps…** opens the selection with the switches.
+- **Expand Icons** temporarily shows everything in the menu bar again, **Collapse Icons** tidies it up.
 
 ### Choosing apps
 
 ![App selection with a folder for hidden apps, a folder for visible apps, and a switch for each app](docs/images/app-selection.png)
 
-The blue folder **Ausgeblendet** holds the hidden apps, the grey folder **Sichtbar** the visible ones. Switch on means visible, switch off means hidden, and the app moves to the other folder when you flip it. An orange exclamation mark means the app is not running from `/Applications`. macOS then always hides it while the bar is collapsed.
+The blue folder **Hidden** holds the hidden apps, the grey folder **Visible** the visible ones. Switch on means visible, switch off means hidden, and the app moves to the other folder when you flip it. An orange exclamation mark means the app is not running from `/Applications`. macOS then always hides it while the bar is collapsed.
 
-Tick **Bei Anmeldung starten** to launch Klappbar at login.
+Tick **Open at Login** to launch Klappbar at login.
 
 ## Permissions
 
@@ -89,7 +87,7 @@ Klappbar needs no screen recording and no network access. Its only permission is
 | Apps listed in the selection | all running apps | only apps with a menu bar icon |
 | Clicking the clock while collapsed | first click expands the bar, second click opens Notification Center | opens Notification Center |
 
-To grant it, click **⌘-Ziehen erlauben …** (allow ⌘-dragging) in the app selection. You may have to grant it again after each update, because the app is not signed with an Apple developer certificate.
+To grant it, click **Allow ⌘-Dragging…** in the app selection. You may have to grant it again after each update, because the app is not signed with an Apple developer certificate.
 
 ## Known limitations
 
@@ -103,7 +101,7 @@ Klappbar does not update itself. Each new version appears under [Releases](https
 
 ## Uninstall
 
-Click **Beenden** (quit) in the app selection, then move `Klappbar.app` from Applications to the Trash. All icons reappear when Klappbar quits.
+Click **Quit** in the app selection, then move `Klappbar.app` from Applications to the Trash. All icons reappear when Klappbar quits.
 
 ## Credits and license
 

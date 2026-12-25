@@ -3,17 +3,17 @@ import Foundation
 /// Reine Entscheidungslogik ohne AppKit, damit sie sich einzeln testen lässt.
 enum FolderDisplay: String, CaseIterable {
     case folder, stack
-    var title: String { self == .folder ? "Ordner" : "Stapel" }
+    var title: String { self == .folder ? "Folder" : "Stack" }
 }
 
 enum FolderContent: String, CaseIterable {
     case fan, grid, list, automatic
     var title: String {
         switch self {
-        case .fan: return "Fächer"
-        case .grid: return "Gitter"
-        case .list: return "Liste"
-        case .automatic: return "Automatisch"
+        case .fan: return "Fan"
+        case .grid: return "Grid"
+        case .list: return "List"
+        case .automatic: return "Automatic"
         }
     }
 }

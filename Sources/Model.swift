@@ -66,18 +66,18 @@ final class Model: ObservableObject {
             return
         }
         guard Restriction.isAvailable else {
-            message = "Diese macOS-Version bietet die Funktion zum Ausblenden nicht an. Klappbar braucht macOS 27."
+            message = "This version of macOS does not support hiding menu bar icons. Klappbar needs macOS 27."
             return
         }
         guard Bundle.main.bundlePath.hasPrefix("/Applications/") else {
-            message = "Klappbar muss in /Applications liegen, sonst blendet macOS auch den Ordner aus."
+            message = "Klappbar must be in /Applications, otherwise macOS hides the folder too."
             return
         }
         lastAllowed = currentAllowList()
         restriction.hold(lastAllowed) { [weak self] error in
             guard let self = self else { return }
             self.folded = error == nil
-            self.message = error.map { "macOS hat das Ausblenden abgelehnt: \($0.localizedDescription)" }
+            self.message = error.map { "macOS refused to hide the icons: \($0.localizedDescription)" }
             completion()
         }
     }
@@ -100,7 +100,7 @@ final class Model: ObservableObject {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            message = "Anmeldeobjekt: \(error.localizedDescription)"
+            message = "Login item: \(error.localizedDescription)"
         }
         startsAtLogin = SMAppService.mainApp.status == .enabled
     }
@@ -238,13 +238,13 @@ final class Model: ObservableObject {
             rows[bundle] = AppRow(id: bundle, name: app.localizedName ?? bundle,
                                   icon: NSWorkspace.shared.icon(forFile: url.path), running: true,
                                   note: Logic.staysVisible(path: path) ? nil
-                                      : "Läuft nicht aus /Applications: macOS blendet sie eingeklappt immer aus")
+                                      : "Not running from /Applications: macOS always hides it while collapsed")
         }
         for bundle in hidden where rows[bundle] == nil {
             let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundle)
             rows[bundle] = AppRow(id: bundle, name: url?.deletingPathExtension().lastPathComponent ?? bundle,
                                   icon: NSWorkspace.shared.icon(forFile: url?.path ?? "/Applications"), running: false,
-                                  note: "Läuft gerade nicht")
+                                  note: "Not running")
         }
         let sorted = rows.values.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         hiddenRows = sorted.filter { hidden.contains($0.id) }

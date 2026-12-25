@@ -46,7 +46,7 @@ struct FolderView: View {
             .frame(height: 28)
 
             if rows.isEmpty {
-                Text("Keine Apps").font(.system(size: 12)).opacity(0.8)
+                Text("No Apps").font(.system(size: 12)).opacity(0.8)
                     .frame(maxWidth: .infinity, minHeight: 70)
             } else {
                 LazyVGrid(columns: columns, spacing: 14) {
@@ -98,7 +98,7 @@ struct PanelView: View {
             HStack {
                 Text("Klappbar").font(.system(size: 15, weight: .semibold))
                 Spacer()
-                Button(model.folded ? "Ausklappen" : "Einklappen") { model.toggle() }
+                Button(model.folded ? "Expand" : "Collapse") { model.toggle() }
                     .disabled(!model.folded && !model.hasHiddenApps)
             }
             if let message = model.message {
@@ -107,23 +107,23 @@ struct PanelView: View {
             }
             ScrollView {
                 VStack(spacing: 14) {
-                    FolderView(title: "Ausgeblendet", rows: model.hiddenRows, visible: false,
+                    FolderView(title: "Hidden", rows: model.hiddenRows, visible: false,
                                setVisible: model.setVisible)
-                    FolderView(title: "Sichtbar", rows: model.visibleRows, visible: true,
+                    FolderView(title: "Visible", rows: model.visibleRows, visible: true,
                                setVisible: model.setVisible)
                 }
                 .animation(.easeInOut(duration: 0.25), value: model.hiddenRows.map { $0.id })
             }
             if !model.trusted {
-                Button("⌘-Ziehen erlauben …") { model.requestTrust() }
-                    .help("Öffnet die Freigabe „Bedienungshilfen“")
+                Button("Allow ⌘-Dragging…") { model.requestTrust() }
+                    .help("Asks for the Accessibility permission")
             }
             HStack {
-                Toggle("Bei Anmeldung starten", isOn: Binding(
+                Toggle("Open at Login", isOn: Binding(
                     get: { model.startsAtLogin }, set: { model.setStartsAtLogin($0) }))
                     .toggleStyle(.checkbox)
                 Spacer()
-                Button("Beenden") { model.quit() }
+                Button("Quit") { model.quit() }
             }
         }
         .padding(16)
