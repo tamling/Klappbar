@@ -23,10 +23,11 @@ bar() { # screenshots of the menu bar of every screen
 right() { osascript -e 'tell application "System Events" to key code 124 using control down'; sleep 2; }
 left() { osascript -e 'tell application "System Events" to key code 123 using control down'; sleep 2; }
 walk() { for k in 1 2 3 4 5; do bar "$1, desktop $k from the left"; right; done; for k in 1 2 3 4 5; do left; done; }
-addspace() {
-  ./spaces mc; sleep 2; ./ui move 500 5; sleep 1; ./ui move 505 25; sleep 2
-  screencapture -x -D1 full.png; sips -Z 900 -s format jpeg full.png --out out/mc$1.png >/dev/null
-  ./spaces add; sleep 1; ./ui key 53 1; sleep 2; ./spaces list
+plus() { # x of the screen's center, x of its plus button
+  ./spaces mc; sleep 2; ./ui move $1 5; sleep 1; ./ui move $1 25; sleep 2
+  ./ui move $2 102; sleep 1; ./ui left $2 102; sleep 1; ./ui left $2 102; sleep 1
+  screencapture -x -D$3 full.png; sips -Z 900 -s format jpeg full.png --out out/mc$3.jpg >/dev/null
+  ./spaces mc; sleep 2; ./spaces list
 }
 defaults read com.apple.spaces spans-displays
 defaults delete no.timoamling.klappbar
@@ -37,11 +38,13 @@ for n in Archive Chat Clips Sunny Stopwatch Jukebox; do open /Applications/$n.ap
 pkill -f universalAccessAuthWarn
 bar "one display, collapsed"
 ./vdisplay & sleep 5
-addspace 1
+plus 960 1892 1
+plus -800 -28 2
 ./win 0 Main1 & sleep 2
 ./win 1 Ext1 & sleep 2
 ./ui move -800 500; ./ui left -800 700; sleep 1; right; ./spaces list
 ./win 1 Ext2 & sleep 2
+./ui move -800 500; right; ./win 1 Ext3 & sleep 2
 bar "external plugged in"
 bar "both displays"
 pkill -x vdisplay; sleep 6
@@ -51,7 +54,7 @@ open /Applications/Safe.app; sleep 3
 walk "after a new app (list applied again)"
 pkill -x Klappbar; sleep 2
 walk "Klappbar quit"
-for f in out/*.png; do
-  n=$(basename $f .png); base64 -i $f | tr -d '\n' | fold -w 8000 | sed "s/^/IMG:$n:/"; echo
+for f in out/*; do
+  n=$(basename ${f%.*}); base64 -i $f | tr -d '\n' | fold -w 8000 | sed "s/^/IMG:$n:/"; echo
 done
 true
