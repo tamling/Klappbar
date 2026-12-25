@@ -40,38 +40,6 @@ jobs:
           screencapture -x shots/2-eingeklappt.png || true
           pgrep -x Klappbar
           pkill -x Klappbar
-      - name: Diagnose (vorläufig)
-        run: |
-          mkdir -p T/Testsymbol.app/Contents/MacOS
-          cat > t.swift <<'S'
-          import AppKit
-          let a = NSApplication.shared
-          a.setActivationPolicy(.accessory)
-          let i = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-          i.button?.title = "TESTSYMBOL"
-          a.run()
-          S
-          swiftc t.swift -o T/Testsymbol.app/Contents/MacOS/Testsymbol
-          P=T/Testsymbol.app/Contents/Info.plist
-          plutil -create xml1 $P
-          plutil -insert CFBundleIdentifier -string com.example.klappbartest $P
-          plutil -insert CFBundleExecutable -string Testsymbol $P
-          plutil -insert CFBundlePackageType -string APPL $P
-          codesign --force --sign - T/Testsymbol.app
-          cp -R T/Testsymbol.app /Applications/
-          open /Applications/Testsymbol.app
-          sleep 4
-          screencapture -x shots/3-ohne-klappbar.png
-          open /Applications/Klappbar.app
-          sleep 8
-          screencapture -x shots/4-mit-klappbar.png
-          pkill -x Klappbar
-          sleep 3
-          screencapture -x shots/5-beendet.png
-          for f in shots/*.png; do
-            sips -Z 1600 -s format jpeg -s formatOptions 60 "$f" --out x.jpg >/dev/null
-            echo "IMG $f $(base64 -i x.jpg | tr -d '\n')"
-          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

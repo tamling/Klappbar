@@ -21,7 +21,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateIcon()
 
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: PanelView(model: model))
+        // Feste Größe vorab: Wächst das Fenster erst nach dem Öffnen, ragt es oben aus dem Bildschirm.
+        let selection = NSHostingController(rootView: PanelView(model: model))
+        selection.sizingOptions = []
+        popover.contentViewController = selection
+        popover.contentSize = PanelView.size
         panel.onClose = { [weak self] in self?.closeFolder() }
 
         model.arrow = { [weak self] in
