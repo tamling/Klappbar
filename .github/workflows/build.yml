@@ -70,5 +70,11 @@ jobs:
             echo "Tag $GITHUB_REF_NAME passt nicht zur Version $version in Info.plist" >&2
             exit 1
           fi
-          gh release create "$GITHUB_REF_NAME" dist/Klappbar.zip --verify-tag \
-            --title "Klappbar $version" --notes-file docs/release-notes.md
+          # Wurde das Release auf der Website angelegt, fehlen ihm nur noch Zip und Text.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/Klappbar.zip --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "Klappbar $version" --notes-file docs/release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/Klappbar.zip --verify-tag \
+              --title "Klappbar $version" --notes-file docs/release-notes.md
+          fi
