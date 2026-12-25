@@ -17,6 +17,9 @@ xcrun --sdk macosx clang -c -O2 -fobjc-arc -target "$TARGET" -DHIDDENBAR_NATIVE_
 xcrun --sdk macosx swiftc -O -swift-version 5 -module-name Klappbar -target "$TARGET" \
   -import-objc-header Sources/HBNativeVisibilityShim.h \
   Sources/*.swift "$OUT/shim.o" -o "$APP/Contents/MacOS/Klappbar"
+# Beide Lizenztexte gehören in jede weitergegebene Kopie der App.
+mkdir -p "$APP/Contents/Resources"
+cp LICENSE LICENSE-HiddenBar.txt "$APP/Contents/Resources/"
 codesign --force --sign - "$APP"
 
 if [ "${1:-}" = "--zip" ]; then
