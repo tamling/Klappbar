@@ -111,6 +111,22 @@ enum Logic {
         return age < 2 || (appActive && age < 15)
     }
 
+    /// "v1.10.0" becomes [1, 10, 0]; anything that is not a plain version number becomes nil.
+    static func versionNumbers(_ version: String) -> [Int]? {
+        let parts = (version.hasPrefix("v") ? String(version.dropFirst()) : version)
+            .split(separator: ".", omittingEmptySubsequences: false)
+        let numbers = parts.compactMap { part in part.allSatisfy { ("0"..."9").contains($0) } ? Int(part) : nil }
+        return numbers.count == parts.count ? numbers : nil
+    }
+
+    /// Compares number by number, so 1.10.0 is newer than 1.9.0 and 1.5 is the same as 1.5.0.
+    static func isNewer(_ version: String, than other: String) -> Bool {
+        guard var left = versionNumbers(version), var right = versionNumbers(other) else { return false }
+        while left.count < right.count { left.append(0) }
+        while right.count < left.count { right.append(0) }
+        return right.lexicographicallyPrecedes(left)
+    }
+
     /// "Automatic": a fan for a few apps, otherwise a grid.
     static func resolve(_ content: FolderContent, count: Int) -> FolderContent {
         content == .automatic ? (count <= 5 ? .fan : .grid) : content
