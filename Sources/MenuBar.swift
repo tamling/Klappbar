@@ -1,9 +1,9 @@
 import AppKit
 import ApplicationServices
 
-/// Hält die macOS-Sichtbarkeitsliste. Endet der Prozess, zeigt macOS von selbst wieder alles.
+/// Holds the macOS visibility list. When the process ends, macOS shows everything again by itself.
 final class Restriction {
-    // Uhr, Batterie, WLAN usw. immer erlauben; unbekannte Nummern ignoriert macOS.
+    // Always allow the clock, battery, Wi-Fi etc.; macOS ignores unknown numbers.
     private static let systemItems = (0..<64).map { NSNumber(value: $0) }
     private var handle: Any?
     private var generation = 0
@@ -37,7 +37,7 @@ final class Restriction {
     }
 }
 
-/// Liest über Bedienungshilfen, welche Apps Symbole haben und wo diese liegen. Nur lesend.
+/// Uses Accessibility to read which apps have icons and where they are. Only `press` acts on them.
 enum MenuBarReader {
     static var isTrusted: Bool { AXIsProcessTrusted() }
 
@@ -69,11 +69,11 @@ enum MenuBarReader {
 
     enum PressResult { case pressed, noItem, refused }
 
-    /// Drückt das Symbol einer App, damit ihr eigenes Menü aufklappt.
+    /// Presses an app's icon so that its own menu opens.
     static func press(bundle: String, completion: @escaping (PressResult) -> Void) {
         let pids = NSRunningApplication.runningApplications(withBundleIdentifier: bundle).map { $0.processIdentifier }
         let primaryTop = NSScreen.screens.first?.frame.maxY ?? 0
-        // Ein ausgeblendetes Symbol meldet veraltete Koordinaten außerhalb der Leiste.
+        // A hidden icon reports outdated coordinates outside the bar.
         let bars = NSScreen.screens.map { screen in
             CGRect(x: screen.frame.minX, y: primaryTop - screen.frame.maxY, width: screen.frame.width,
                    height: max(screen.frame.maxY - screen.visibleFrame.maxY, NSStatusBar.system.thickness))
@@ -87,7 +87,7 @@ enum MenuBarReader {
                     result = .refused
                     for target in [item] + children(of: item) {
                         let error = AXUIElementPerformAction(target, "AXPress" as CFString)
-                        // Ein offenes Menü blockiert die Antwort der App: Das ist ein Erfolg.
+                        // An open menu blocks the app's response: that counts as success.
                         if error == .success || error == .cannotComplete {
                             result = .pressed
                             break search
@@ -99,7 +99,7 @@ enum MenuBarReader {
         }
     }
 
-    /// Menüs und Popover liegen auf Fensterebene 101 oder höher.
+    /// Menus and popovers are at window level 101 or higher.
     static func hasOpenMenu(bundle: String) -> Bool {
         let pids = Set(NSRunningApplication.runningApplications(withBundleIdentifier: bundle).map { $0.processIdentifier })
         let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
@@ -110,7 +110,7 @@ enum MenuBarReader {
         }
     }
 
-    /// Rahmen der Uhr auf allen Bildschirmen (Koordinaten von oben links).
+    /// Frames of the clock on all screens (coordinates from the top left).
     static func clockFrames() -> [CGRect] {
         guard let agent = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.MenuBarAgent").first
         else { return [] }
@@ -148,7 +148,7 @@ enum MenuBarReader {
     }
 }
 
-/// Beobachtet Mausklicks in der Menüleiste (nur Maus, keine Tastatur; braucht keine Freigabe).
+/// Watches mouse clicks in the menu bar (mouse only, no keyboard; needs no permission).
 final class MenuBarMouse {
     var onCommandDragEnd: (() -> Void)?
     var onPlainClick: ((CGPoint) -> Void)?
@@ -160,7 +160,7 @@ final class MenuBarMouse {
         if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] event in
             self?.handle(event, isGlobal: true)
         }) { monitors.append(global) }
-        // Der eigene Pfeil erzeugt lokale statt globale Ereignisse.
+        // Klappbar's own folder icon produces local instead of global events.
         if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
             self?.handle(event, isGlobal: false)
             return event
@@ -175,7 +175,7 @@ final class MenuBarMouse {
             dragging = event.modifierFlags.contains(.command) && Self.screen(ofMenuBarPoint: location) != nil
         } else if dragging {
             dragging = false
-            // macOS ordnet die Leiste erst nach dem Loslassen neu.
+            // macOS only rearranges the bar after the mouse button is released.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.onCommandDragEnd?() }
         } else if isGlobal, Self.screen(ofMenuBarPoint: location) != nil,
                   event.modifierFlags.intersection([.command, .control]).isEmpty {
@@ -183,7 +183,7 @@ final class MenuBarMouse {
         }
     }
 
-    /// Bildschirm, in dessen Menüleiste der Punkt liegt.
+    /// Screen whose menu bar contains the point.
     static func screen(ofMenuBarPoint point: CGPoint) -> NSScreen? {
         guard let primaryTop = NSScreen.screens.first?.frame.maxY else { return nil }
         return NSScreen.screens.first { screen in

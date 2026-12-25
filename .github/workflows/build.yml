@@ -10,17 +10,17 @@ permissions:
 
 jobs:
   build:
-    # Läuft auf macOS 27, der einzigen Version, die Klappbar zum Ausblenden unterstützt.
+    # Runs on macOS 27, the only version on which Klappbar can hide icons.
     runs-on: xcode-27
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - name: Bauen
+      - name: Build app
         run: |
           sw_vers
           xcodebuild -version
           bash build.sh --zip
-      - name: Starttest
+      - name: Launch test
         run: |
           mkdir -p shots
           ditto -x -k dist/Klappbar.zip /Applications
@@ -28,15 +28,15 @@ jobs:
           lipo -archs /Applications/Klappbar.app/Contents/MacOS/Klappbar
           open /Applications/Klappbar.app
           sleep 8
-          screencapture -x shots/1-erster-start.png || true
+          screencapture -x shots/1-first-launch.png || true
           pgrep -x Klappbar
           pkill -x Klappbar
           sleep 1
-          # Zweiter Start mit einer ausgeblendeten App: Klappbar klappt dann sofort ein.
+          # Second launch with one hidden app: Klappbar then collapses right away.
           defaults write no.timoamling.klappbar hidden -array com.example.klappbartest
           open /Applications/Klappbar.app
           sleep 8
-          screencapture -x shots/2-eingeklappt.png || true
+          screencapture -x shots/2-collapsed.png || true
           pgrep -x Klappbar
           pkill -x Klappbar
       - name: Screenshots (nur vorübergehend)
@@ -50,7 +50,7 @@ jobs:
             shots
 
   release:
-    # Eine neue Versionsnummer in Info.plist auf main veröffentlicht die geprüfte Zip als Release.
+    # A new version number in Info.plist on main publishes the tested zip as a release.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: xcode-27
@@ -64,11 +64,11 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: Klappbar
-      - name: Veröffentlichen
+      - name: Publish
         run: |
           version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
           if gh release view "v$version" >/dev/null 2>&1; then
-            echo "Klappbar $version ist schon veröffentlicht."
+            echo "Klappbar $version is already published."
             exit 0
           fi
           gh release create "v$version" dist/Klappbar.zip --target "$GITHUB_SHA" \

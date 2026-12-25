@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Maße der drei Ansichten; daraus ergibt sich die Größe des Fensters.
+/// Dimensions of the three views; they determine the size of the window.
 struct FolderLayout {
     static let margin: CGFloat = 14
     let content: FolderContent
@@ -21,7 +21,7 @@ struct FolderLayout {
         }
     }
 
-    /// Stelle im Fenster, die genau unter dem Ordner-Symbol liegen soll.
+    /// Point in the window that should sit exactly below the folder icon.
     var anchorX: CGFloat {
         content == .fan ? size.width + Self.margin - 29 : size.width / 2 + Self.margin
     }
@@ -137,7 +137,7 @@ private struct FolderItem: View {
     }
 }
 
-/// Rahmenloses, durchsichtiges Fenster unter dem Ordner-Symbol.
+/// Borderless, transparent window below the folder icon.
 final class FolderPanel: NSPanel {
     var onClose: (() -> Void)?
 

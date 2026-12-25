@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateIcon()
 
         popover.behavior = .transient
-        // Feste Größe vorab: Wächst das Fenster erst nach dem Öffnen, ragt es oben aus dem Bildschirm.
+        // Set a fixed size up front: if the window only grows after opening, it sticks out of the top of the screen.
         let selection = NSHostingController(rootView: PanelView(model: model))
         selection.sizingOptions = []
         popover.contentViewController = selection
@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let window = self?.item.button?.window, let screen = window.screen else { return nil }
             return (x: Double(window.frame.midX), screen: Double(screen.frame.minX)...Double(screen.frame.maxX))
         }
-        // Die Nachricht kommt vor der Änderung, darum erst im nächsten Durchlauf zeichnen.
+        // The notification arrives before the change, so draw in the next run loop pass.
         modelObserver = model.objectWillChange.sink { [weak self] _ in
             DispatchQueue.main.async { self?.updateIcon() }
         }
@@ -43,7 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: Symbol
+    // MARK: Icon
 
     private func updateIcon() {
         let icons = model.hiddenRows.prefix(3).map { $0.icon }
@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let step: CGFloat = 4
         let size = NSSize(width: side + step * CGFloat(icons.count - 1), height: side)
         return NSImage(size: size, flipped: false) { _ in
-            // Das erste Symbol liegt vorn.
+            // The first icon is in front.
             for (index, icon) in icons.enumerated().reversed() {
                 icon.draw(in: NSRect(x: CGFloat(index) * step, y: 0, width: side, height: side))
             }
@@ -67,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: Klicks
+    // MARK: Clicks
 
     @objc private func clicked() {
         let event = NSApp.currentEvent
@@ -82,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: Ordnerinhalt
+    // MARK: Folder content
 
     private func showFolder() {
         guard let window = item.button?.window, let screen = window.screen ?? NSScreen.main else { return }
@@ -125,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }) { clickMonitors.append(local) }
     }
 
-    // MARK: Menü und Auswahl
+    // MARK: Menu and selection
 
     private func showMenu() {
         let menu = NSMenu()
@@ -143,7 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if model.hasHiddenApps {
             add(model.folded ? "Expand Icons" : "Collapse Icons", #selector(toggleFold), to: menu)
         }
-        // Nur für diesen Klick anhängen, sonst öffnete auch der Linksklick das Menü.
+        // Only attach it for this click, otherwise a left click would open the menu too.
         item.menu = menu
         item.button?.performClick(nil)
         item.menu = nil
@@ -170,7 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleFold() { model.toggle() }
 
     @objc private func chooseApps() {
-        // Erst wenn das Menü ganz zu ist, sonst schließt sich das Fenster sofort wieder.
+        // Only once the menu is fully closed, otherwise the window closes again right away.
         DispatchQueue.main.async { [weak self] in self?.showSelection() }
     }
 
