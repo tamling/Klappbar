@@ -1,10 +1,10 @@
 Klappbar tidies up your Mac's menu bar: icons you rarely need move into a small folder in the bar.
 
-**New in 1.7.0:**
+**New in 1.8.0:**
 
-- **Choose your own folder color:** **Color…** next to the **Hidden** folder in the app selection opens macOS's color picker. Text and switches adapt, so they stay readable on every color. **Reset** brings back the light blue.
+- **Repair Menu Bar** in the options menu (right-click the folder) helps when icons are missing on one desktop, for example after you unplug an external display. It restarts macOS's own menu bar process, which takes about a second. Hidden icons stay hidden.
 
-New in 1.6.0: **Check for Updates…** in the options menu (right-click the folder) tells you whether there is a newer version. Klappbar contacts GitHub only when you choose it, never on its own.
+New in 1.7.0: choose your own color for the **Hidden** folder in the app selection.
 
 **Requires macOS 27.** Apple blocks hiding menu bar icons in the macOS 27.4 beta, so Klappbar is not expected to work there.
 
