@@ -20,7 +20,9 @@ defaults write no.timoamling.klappbar hidden -array $B.Archive $B.Chat $B.Clips 
 open /Applications/Klappbar.app; sleep 5
 for n in Safe Notes Clips Chat Archive; do open /Applications/$n.app; sleep 2; done
 sleep 2; ./ui apps; ./ui move 300 500; sleep 1
-echo "pos $(fpos)"; read X Y <<< "$(fpos)"
+read X Y <<< "$(fpos)"; read JX JY <<< "$(./ui pos $B.Jukebox | tail -1)"; echo "folder $X jukebox $JX"
+if [ "$X" -gt "$JX" ]; then ./ui cmddrag $X $Y $((JX-8)); sleep 4; fi
+./ui move 300 500; sleep 8; echo "pos $(fpos)"; read X Y <<< "$(fpos)"
 shot bar-collapsed
 ./ui left $X $Y; sleep 1; ./ui move $X $((Y+22+196)); sleep 1; shot fan
 ./ui key 53 1; sleep 1
@@ -28,7 +30,7 @@ shot bar-collapsed
 ./ui key 125 4; ./ui key 36 1; sleep 1; ./ui left $X $Y; sleep 2; ./ui move $((X+138)) $((Y+70)); sleep 1; shot grid; ./ui key 53 1; sleep 1
 ./ui right $X $Y; sleep 1; ./ui key 125 5; ./ui key 36 1; sleep 1; ./ui left $X $Y; sleep 2; ./ui move $X $((Y+22+6+126)); sleep 1; shot list; ./ui key 53 1; sleep 1
 ./ui right $X $Y; sleep 1; ./ui key 125 7; ./ui key 36 1; sleep 3; ./ui move 300 500; sleep 1; shot selection 600
-./ui left 300 500; sleep 1
+./ui left $X $Y; sleep 2
 ./ui right $X $Y; sleep 1; ./ui key 125 8; ./ui key 36 1; sleep 3; ./ui move 300 500; sleep 1; shot bar-expanded
 defaults read no.timoamling.klappbar
 pkill -x Klappbar; sleep 2
