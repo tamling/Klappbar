@@ -34,13 +34,16 @@ struct FolderView: View {
     let visible: Bool
     let setVisible: (Bool, String) -> Void
 
+    /// Dark text on a light blue folder: readable in light and dark mode alike.
+    private static let ink = Color(red: 0.03, green: 0.15, blue: 0.33)
+
     private let columns = [GridItem(.adaptive(minimum: 74, maximum: 90), spacing: 6)]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Text(title).font(.system(size: 12, weight: .semibold))
-                Text("\(rows.count)").font(.system(size: 11)).opacity(0.8)
+                Text("\(rows.count)").font(.system(size: 11)).opacity(0.85)
             }
             .padding(.leading, 14)
             .frame(height: 28)
@@ -55,14 +58,14 @@ struct FolderView: View {
                 .padding(12)
             }
         }
-        .foregroundColor(visible ? .primary : .white)
+        .foregroundColor(visible ? .primary : Self.ink)
         .background(FolderShape().fill(fill))
     }
 
     private var fill: LinearGradient {
         let colors: [Color] = visible
             ? [Color.primary.opacity(0.11), Color.primary.opacity(0.06)]
-            : [Color(red: 0.16, green: 0.45, blue: 0.86), Color(red: 0.09, green: 0.34, blue: 0.72)]
+            : [Color(red: 0.62, green: 0.83, blue: 0.99), Color(red: 0.45, green: 0.73, blue: 0.96)]
         return LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
     }
 
@@ -71,7 +74,8 @@ struct FolderView: View {
             ZStack(alignment: .topTrailing) {
                 Image(nsImage: row.icon).resizable()
                     .frame(width: 44, height: 44)
-                    .opacity(row.running ? 1 : 0.45)
+                    .saturation(row.running ? 1 : 0.2)
+                    .opacity(row.running ? 1 : 0.7)
                     .shadow(color: Color.black.opacity(0.25), radius: 2, x: 0, y: 1)
                 if row.running && row.note != nil {
                     Image(systemName: "exclamationmark.circle.fill")
@@ -83,6 +87,8 @@ struct FolderView: View {
                 .toggleStyle(.switch)
                 .labelsHidden()
                 .controlSize(.mini)
+                // The system's switch is see-through when off and would get lost on the blue.
+                .background(Capsule().fill(visible ? Color.clear : Self.ink.opacity(0.45)))
         }
         .frame(maxWidth: .infinity)
         .help(row.note.map { "\(row.name): \($0)" } ?? row.name)
